@@ -1,0 +1,2527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PeptidePal — Stage 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+button,input,select,textarea{font-family:inherit;}
+:root{
+  --g:#16B87A;--gt:#EDFAF4;--gd:#0D9060;
+  --text:#181A2E;--t2:#6B6E88;--t3:#A4A6B8;
+  --border:#EAECF2;--bg:#F3F4F8;--surf:#FFFFFF;
+  --amber:#F59E0B;--red:#EF4444;--blue:#3B82F6;
+  --sh:0 2px 8px rgba(24,26,46,.07),0 1px 2px rgba(24,26,46,.04);
+  --shlg:0 12px 32px rgba(24,26,46,.12),0 2px 8px rgba(24,26,46,.06);
+}
+body{font-family:"DM Sans",system-ui,sans-serif;background:#CDD0E0;min-height:100vh;
+     display:flex;align-items:flex-start;justify-content:center;padding:28px 16px;gap:24px;}
+
+/* ── PHONE FRAME ── */
+.phone-frame{
+  width:393px;height:852px;border-radius:52px;background:#1C1C1E;
+  padding:10px;position:relative;flex-shrink:0;
+  box-shadow:0 0 0 1px #3A3A3C,0 40px 80px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.06);
+}
+.phone-frame::before{
+  content:"";position:absolute;left:-3px;top:130px;width:4px;height:30px;
+  background:#3A3A3C;border-radius:2px 0 0 2px;
+  box-shadow:0 44px 0 #3A3A3C,0 88px 0 #3A3A3C;
+}
+.phone-frame::after{
+  content:"";position:absolute;right:-3px;top:168px;width:4px;height:64px;
+  background:#3A3A3C;border-radius:0 2px 2px 0;
+}
+.phone-screen{
+  width:100%;height:100%;border-radius:44px;overflow:hidden;
+  background:var(--bg);position:relative;
+}
+
+/* ── SCREEN SYSTEM ── */
+/* KEY FIX: use display:none/flex, not opacity */
+.screen{
+  position:absolute;inset:0;background:var(--bg);
+  flex-direction:column;
+  display:none; /* hidden by default */
+}
+.screen.active{display:flex;} /* shown when active */
+.sbody{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
+.sbody::-webkit-scrollbar{display:none;}
+
+/* ── STATUS BAR ── */
+.sbar{
+  height:52px;display:flex;align-items:flex-end;justify-content:space-between;
+  padding:0 22px 9px;position:relative;flex-shrink:0;z-index:10;
+  background:var(--surf);
+}
+.di{position:absolute;top:0;left:50%;transform:translateX(-50%);
+    width:118px;height:33px;background:#1C1C1E;border-radius:0 0 18px 18px;}
+.stime{font-size:15px;font-weight:600;color:var(--text);}
+.sicons{display:flex;align-items:center;gap:5px;}
+.si{font-size:11px;color:var(--t3);}
+
+/* ── NAV HEADER ── */
+.nhd{
+  height:56px;background:var(--surf);display:flex;align-items:center;
+  padding:0 16px;gap:12px;border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.back-btn{
+  width:36px;height:36px;background:var(--bg);border:none;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:var(--text);font-size:15px;flex-shrink:0;
+  transition:background .15s;
+}
+.back-btn:hover{background:var(--border);}
+.nt{font-size:17px;font-weight:600;color:var(--text);flex:1;}
+
+/* ── STEP DOTS ── */
+.sdots{display:flex;gap:6px;}
+.sdot{width:8px;height:8px;border-radius:4px;background:var(--border);transition:all .3s;}
+.sdot.active{width:24px;background:var(--g);}
+.sdot.done{background:var(--g);opacity:.4;}
+
+/* ── TYPOGRAPHY ── */
+.h2{font-size:22px;font-weight:700;color:var(--text);line-height:1.3;}
+.h3{font-size:18px;font-weight:600;color:var(--text);}
+.h4{font-size:15px;font-weight:600;color:var(--text);}
+.body2{font-size:14px;color:var(--t2);line-height:1.65;}
+.cap{font-size:12px;color:var(--t3);line-height:1.5;}
+.lbl{font-size:11px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.07em;}
+
+/* ── CARDS ── */
+.card{background:var(--surf);border-radius:16px;padding:16px;box-shadow:var(--sh);}
+.divider{height:1px;background:var(--border);}
+
+/* ── BUTTONS ── */
+.btn{
+  width:100%;padding:15px;border-radius:14px;border:none;
+  font-family:inherit;font-size:16px;font-weight:600;cursor:pointer;
+  transition:transform .1s,opacity .15s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn:active{transform:scale(.98);}
+.btn-p{background:linear-gradient(135deg,#1DC98A,#0D9060);color:#fff;
+       box-shadow:0 4px 16px rgba(22,184,122,.3);}
+.btn-p:hover{opacity:.92;}
+.btn-s{background:var(--gt);color:var(--gd);}
+.btn-o{background:transparent;border:1.5px solid var(--border);color:var(--text);}
+.btn-ghost{background:transparent;color:var(--g);font-size:15px;font-weight:600;border:none;}
+.btn-sm{padding:10px 16px;font-size:14px;border-radius:10px;width:auto;}
+
+/* ── INPUTS ── */
+.ig{margin-bottom:14px;}
+.il{font-size:13px;font-weight:500;color:var(--t2);margin-bottom:6px;display:block;}
+.inp{
+  width:100%;border:1.5px solid var(--border);border-radius:12px;
+  padding:13px 14px;font-family:inherit;font-size:15px;color:var(--text);
+  background:var(--surf);outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.inp:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(22,184,122,.1);}
+.irow{display:flex;gap:10px;}
+.irow .ig{flex:1;}
+
+/* ── TOGGLE SWITCH ── */
+.tw{display:flex;align-items:center;justify-content:space-between;
+    padding:13px 0;border-bottom:1px solid var(--border);}
+.tw:last-child{border-bottom:none;}
+.tog{
+  position:relative;width:48px;height:28px;background:var(--border);
+  border-radius:14px;cursor:pointer;transition:background .25s;flex-shrink:0;
+}
+.tog.on{background:var(--g);}
+.tog::after{
+  content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;
+  border-radius:50%;background:#fff;transition:transform .25s;
+  box-shadow:0 1px 3px rgba(0,0,0,.15);
+}
+.tog.on::after{transform:translateX(20px);}
+
+/* ── SEGMENT CONTROL ── */
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px;}
+.seg-btn{
+  flex:1;padding:9px;border:none;background:transparent;border-radius:8px;
+  font-family:inherit;font-size:14px;font-weight:500;color:var(--t2);
+  cursor:pointer;transition:all .2s;
+}
+.seg-btn.active{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.1);}
+
+/* ── PILLS ── */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;
+      border-radius:20px;font-size:12px;font-weight:500;}
+.pg{background:var(--gt);color:var(--gd);}
+.pgr{background:var(--bg);color:var(--t2);}
+.pa{background:#FEF3C7;color:#92400E;}
+
+/* ── EXPERIENCE CARDS ── */
+.exp-card{
+  border:2px solid var(--border);border-radius:16px;padding:16px;
+  cursor:pointer;transition:all .2s;margin-bottom:10px;background:var(--surf);
+}
+.exp-card:hover{border-color:var(--t3);}
+.exp-card.sel{border-color:var(--g);background:var(--gt);}
+.exp-icon{width:48px;height:48px;border-radius:14px;display:flex;
+          align-items:center;justify-content:center;font-size:24px;margin-bottom:10px;}
+
+/* ── ONBOARDING ── */
+.ob-slide{display:none;flex-direction:column;flex:1;}
+.ob-slide.active{display:flex;}
+.ob-illo{flex-shrink:0;height:300px;display:flex;align-items:center;justify-content:center;}
+
+/* ── DISC CHECK ITEMS ── */
+.disc-item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;
+           border-bottom:1px solid var(--border);}
+.disc-item:last-child{border-bottom:none;}
+.disc-ic{width:36px;height:36px;border-radius:50%;display:flex;
+         align-items:center;justify-content:center;font-size:14px;flex-shrink:0;margin-top:1px;}
+
+/* ── HELPERS ── */
+.row{display:flex;align-items:center;}
+.sb{justify-content:space-between;}
+.g4{gap:4px;}.g8{gap:8px;}.g12{gap:12px;}.g16{gap:16px;}
+.mb4{margin-bottom:4px;}.mb8{margin-bottom:8px;}.mb12{margin-bottom:12px;}
+.mb16{margin-bottom:16px;}.mb20{margin-bottom:20px;}.mb24{margin-bottom:24px;}
+.mt8{margin-top:8px;}.mt12{margin-top:12px;}.mt16{margin-top:16px;}
+.p16{padding:16px;}.p20{padding:20px;}
+.tc{text-align:center;}.tg{color:var(--g);}
+.fw6{font-weight:600;}.f13{font-size:13px;}.f14{font-size:14px;}
+.wrap{flex-wrap:wrap;}
+
+/* ── ANIMATIONS ── */
+@keyframes popIn{from{opacity:0;transform:scale(.5) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1)}}
+
+/* ── SPLASH ── */
+#s-splash{background:#fff;align-items:center;justify-content:center;}
+.sp-logo{
+  width:96px;height:96px;background:linear-gradient(145deg,#1DC98A,#0D9060);
+  border-radius:28px;display:flex;align-items:center;justify-content:center;
+  font-size:46px;box-shadow:0 16px 40px rgba(22,184,122,.35);
+  animation:popIn .8s cubic-bezier(.34,1.56,.64,1) .2s both;margin-bottom:24px;
+}
+.sp-name{font-size:32px;font-weight:800;color:var(--text);
+         animation:fadeUp .5s ease .6s both;letter-spacing:-.5px;}
+.sp-name span{color:var(--g);}
+.sp-tag{font-size:15px;color:var(--t2);margin-top:8px;animation:fadeUp .5s ease .8s both;}
+.sp-dots{display:flex;gap:9px;margin-top:64px;animation:fadeUp .4s ease 1.1s both;}
+.spd{width:7px;height:7px;border-radius:50%;background:var(--g);}
+.spd:nth-child(1){animation:pulse 1.3s ease-in-out 1.2s infinite;}
+.spd:nth-child(2){animation:pulse 1.3s ease-in-out 1.4s infinite;}
+.spd:nth-child(3){animation:pulse 1.3s ease-in-out 1.6s infinite;}
+
+/* ── OAUTH BUTTONS ── */
+.oauth{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px;border:1.5px solid var(--border);border-radius:12px;
+  background:var(--surf);cursor:pointer;font-size:14px;font-weight:500;
+  color:var(--text);transition:background .15s;width:100%;
+}
+.oauth:hover{background:var(--bg);}
+.sep{display:flex;align-items:center;gap:12px;margin:16px 0;}
+.sep-line{flex:1;height:1px;background:var(--border);}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  background:#fff;border-radius:16px;padding:16px;width:192px;
+  flex-shrink:0;box-shadow:var(--shlg);max-height:852px;
+  overflow-y:auto;position:sticky;top:28px;
+}
+.sidebar::-webkit-scrollbar{width:3px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.sg-lbl{
+  font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;
+  letter-spacing:.08em;margin:14px 0 6px 4px;
+}
+.sg-lbl:first-of-type{margin-top:0;}
+.sbb{
+  width:100%;text-align:left;padding:9px 10px;border:none;background:none;
+  font-family:inherit;font-size:13px;color:var(--t2);border-radius:8px;
+  cursor:pointer;transition:all .15s;display:flex;align-items:center;
+  gap:8px;margin-bottom:2px;
+}
+.sbb:hover{background:var(--bg);color:var(--text);}
+.sbb.active{background:var(--gt);color:var(--gd);font-weight:600;}
+.sbb i{font-size:12px;width:14px;text-align:center;flex-shrink:0;}
+.stage-badge{
+  display:inline-flex;align-items:center;padding:4px 10px;
+  border-radius:20px;font-size:11px;font-weight:600;
+  background:var(--gt);color:var(--gd);margin-bottom:14px;gap:5px;
+}
+.info-box{background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:12px;}
+.info-box p{font-size:12px;color:var(--t2);line-height:1.6;}
+
+    /* ── GOAL CARDS ── */
+    .gc{display:flex;align-items:center;gap:14px;background:var(--surf);
+        border:2px solid var(--border);border-radius:16px;padding:14px;
+        cursor:pointer;transition:all .2s;margin-bottom:10px;}
+    .gc:hover{border-color:var(--t3);}
+    .gc:active{transform:scale(.99);}
+    .gc.sel{border-color:var(--g);background:var(--gt);}
+    .gc-icon{width:46px;height:46px;border-radius:14px;display:flex;
+             align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+    .gc-chk{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);
+            display:flex;align-items:center;justify-content:center;
+            font-size:11px;color:transparent;flex-shrink:0;transition:all .2s;}
+    .gc.sel .gc-chk{background:var(--g);border-color:var(--g);color:#fff;}
+
+    /* ── AI CHAT ── */
+    .ai-msg{display:flex;flex-direction:column;max-width:86%;align-self:flex-start;}
+    .user-msg{display:flex;flex-direction:column;max-width:86%;align-self:flex-end;}
+    .ai-bbl{padding:11px 14px;background:var(--surf);color:var(--text);
+            border-radius:4px 16px 16px 16px;font-size:14px;line-height:1.6;
+            box-shadow:var(--sh);}
+    .user-bbl{padding:11px 14px;background:linear-gradient(135deg,#1DC98A,#0D9060);
+              color:#fff;border-radius:16px 4px 16px 16px;font-size:14px;line-height:1.6;}
+    .msg-time{font-size:10px;color:var(--t3);margin-top:4px;}
+    .ai-msg .msg-time{align-self:flex-start;}
+    .user-msg .msg-time{align-self:flex-end;}
+    .aiq-chip{padding:9px 16px;border:1.5px solid var(--g);border-radius:20px;
+              font-size:13px;font-weight:500;color:var(--g);cursor:pointer;
+              background:var(--gt);transition:all .15s;}
+    .aiq-chip:hover{background:var(--g);color:#fff;}
+    .aiq-chip:active{transform:scale(.97);}
+    .typing-dot{width:7px;height:7px;border-radius:50%;background:var(--t3);
+                display:inline-block;animation:typingPulse .8s ease-in-out infinite;}
+    .typing-dot:nth-child(2){animation-delay:.15s;}
+    .typing-dot:nth-child(3){animation-delay:.3s;}
+    @keyframes typingPulse{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+
+    /* ── GENERATING ── */
+    .gen-rings{position:relative;width:120px;height:120px;
+               display:flex;align-items:center;justify-content:center;}
+    .gr{position:absolute;border-radius:50%;border:3px solid transparent;}
+    .gr1{width:120px;height:120px;border-top-color:var(--g);animation:spin 1.2s linear infinite;}
+    .gr2{width:86px;height:86px;border-right-color:var(--gd);
+         animation:spin .85s linear infinite reverse;border-width:2.5px;}
+    .gr3{width:56px;height:56px;border-bottom-color:var(--g);
+         animation:spin 1.6s linear infinite;border-width:2px;opacity:.55;}
+    .gen-inner{width:38px;height:38px;background:var(--gt);border-radius:50%;
+               display:flex;align-items:center;justify-content:center;font-size:17px;z-index:1;}
+    @keyframes spin{to{transform:rotate(360deg);}}
+    @keyframes genPulse{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1)}}
+
+    /* ── COMPOUND CARDS ── */
+    .cmpd-card{background:var(--surf);border-radius:16px;padding:16px;box-shadow:var(--sh);}
+    .ctags{display:flex;gap:7px;flex-wrap:wrap;}
+    .ctag{background:var(--bg);border-radius:8px;padding:6px 10px;font-size:12px;
+          color:var(--t2);display:flex;align-items:center;gap:5px;}
+    .badge-pill{display:inline-flex;align-items:center;padding:5px 10px;
+                border-radius:20px;font-size:12px;font-weight:500;}
+    .pg{background:var(--gt);color:var(--gd);}
+    .pt{background:#ECFEFF;color:#155E75;}
+
+    /* ── CYCLE SETUP ── */
+    .step-item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;}
+    .step-num{width:26px;height:26px;border-radius:50%;background:var(--gt);
+              display:flex;align-items:center;justify-content:center;
+              font-size:12px;font-weight:700;color:var(--gd);flex-shrink:0;margin-top:1px;}
+    .step-divider{height:1px;background:var(--border);margin:0;}
+    .supply-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;
+                border-bottom:1px solid var(--border);}
+    .supply-row:last-child{border-bottom:none;}
+    .supply-row i{margin-top:2px;font-size:13px;}
+
+    /* ── REMINDERS ── */
+    .day-btn{padding:8px 12px;border:1.5px solid var(--border);border-radius:10px;
+             font-size:13px;font-weight:500;color:var(--t2);cursor:pointer;
+             transition:all .2s;background:var(--surf);}
+    .day-btn:hover{border-color:var(--t3);}
+    .day-btn.active{background:var(--g);border-color:var(--g);color:#fff;}
+
+    /* extra helpers */
+    .mt2{margin-top:2px;}
+    .mb10{margin-bottom:10px;}
+    .g6{gap:6px;}
+    .row.sb{justify-content:space-between;}
+
+
+    /* ── BOTTOM NAV ── */
+    .bnav{
+      height:80px;background:var(--surf);border-top:1px solid var(--border);
+      display:flex;flex-shrink:0;
+    }
+    .bni{
+      flex:1;display:flex;flex-direction:column;align-items:center;
+      justify-content:flex-start;padding:10px 0 0;gap:4px;
+      border:none;background:none;cursor:pointer;
+      color:var(--t3);transition:color .15s;font-family:inherit;
+    }
+    .bni i{font-size:22px;}
+    .bni span{font-size:10px;font-weight:500;}
+    .bni.active{color:var(--g);}
+    .bni .ndot{
+      width:7px;height:7px;background:var(--red);border-radius:50%;
+      position:absolute;top:6px;right:18px;border:2px solid var(--surf);
+    }
+    .bni{position:relative;}
+
+
+    /* ── HOME HERO ── */
+    .home-hero{background:linear-gradient(135deg,#1DC98A 0%,#0A7A50 100%);
+               padding:0 20px 32px;color:#fff;flex-shrink:0;}
+    .home-hero .sbar{background:transparent;padding:0 0 12px;position:relative;}
+    .home-hero .stime{color:#fff;}
+    .home-hero .si{color:rgba(255,255,255,.8);}
+    .home-overlap{margin:-24px 16px 0;}
+    .dose-row{display:flex;align-items:center;gap:12px;padding:12px 0;
+              border-bottom:1px solid var(--border);}
+    .dose-row:last-child{border-bottom:none;}
+    .dose-chk{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);
+              display:flex;align-items:center;justify-content:center;font-size:12px;
+              cursor:pointer;transition:all .2s;flex-shrink:0;color:transparent;}
+    .dose-chk.done{background:var(--g);border-color:var(--g);color:#fff;}
+
+    /* ── QUICK ACTIONS ── */
+    .qa-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;
+            background:var(--surf);border:1.5px solid var(--border);border-radius:14px;
+            padding:14px 8px;cursor:pointer;transition:all .2s;font-family:inherit;}
+    .qa-btn:hover{border-color:var(--g);background:var(--gt);}
+    .qa-ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;
+           justify-content:center;font-size:18px;}
+    .qa-lbl{font-size:12px;font-weight:500;color:var(--t2);}
+
+    /* ── LIBRARY ── */
+    .lib-hd{background:var(--surf);padding:12px 16px;border-bottom:1px solid var(--border);
+            flex-shrink:0;position:sticky;top:0;z-index:10;}
+    .search-wrap{display:flex;align-items:center;background:var(--bg);
+                 border:1.5px solid var(--border);border-radius:12px;
+                 padding:0 12px;height:42px;gap:8px;margin-bottom:10px;}
+    .search-wrap input{flex:1;border:none;background:transparent;font-family:inherit;
+                       font-size:14px;outline:none;color:var(--text);}
+    .search-wrap i{color:var(--t3);font-size:14px;}
+    .ftabs{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;}
+    .ftabs::-webkit-scrollbar{display:none;}
+    .ftab{white-space:nowrap;padding:7px 13px;border-radius:20px;font-size:13px;
+          font-weight:500;border:1.5px solid var(--border);background:var(--surf);
+          color:var(--t2);cursor:pointer;transition:all .2s;flex-shrink:0;}
+    .ftab.active{background:var(--g);color:#fff;border-color:var(--g);}
+    .lib-row{display:flex;align-items:center;gap:12px;padding:12px 0;
+             border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;}
+    .lib-row:last-child{border-bottom:none;}
+    .lib-row:hover{background:var(--bg);}
+    .lib-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+    .lib-chevron{margin-left:auto;color:var(--t3);font-size:13px;}
+    .lib-empty{text-align:center;padding:40px 20px;color:var(--t3);font-size:14px;}
+
+    /* ── COMPOUND DETAIL ── */
+    .dtabs{display:flex;border-bottom:1px solid var(--border);
+           background:var(--surf);flex-shrink:0;}
+    .dtab{flex:1;padding:13px 6px;font-size:13px;font-weight:500;color:var(--t2);
+          border:none;background:none;cursor:pointer;
+          border-bottom:2px solid transparent;transition:all .2s;font-family:inherit;}
+    .dtab.active{color:var(--g);border-bottom-color:var(--g);}
+    .dt-panel{display:none;}.dt-panel.active{display:block;}
+    .side-item{display:flex;align-items:flex-start;gap:8px;padding:6px 0;
+               border-bottom:1px solid var(--border);}
+    .side-item:last-child{border-bottom:none;}
+    .syn-card{display:flex;align-items:center;gap:12px;padding:12px;
+              background:var(--bg);border-radius:12px;margin-bottom:8px;cursor:pointer;}
+    .avoid-pill{display:inline-flex;align-items:center;gap:5px;
+                padding:6px 12px;background:#FEF2F2;border-radius:8px;
+                font-size:13px;color:#991B1B;margin-bottom:6px;}
+    .wk-badge{display:inline-flex;align-items:center;justify-content:center;
+              min-width:56px;height:26px;border-radius:20px;font-size:11px;font-weight:700;}
+    .wk-b{background:#EFF6FF;color:#1E40AF;}
+    .wk-g{background:var(--gt);color:var(--gd);}
+
+    /* ── AI ADVISOR ── */
+    .adv-hd{height:60px;background:var(--surf);display:flex;align-items:center;
+            padding:0 16px;gap:12px;border-bottom:1px solid var(--border);flex-shrink:0;}
+    .ai-av{width:36px;height:36px;background:linear-gradient(135deg,#1DC98A,#0D9060);
+           border-radius:50%;display:flex;align-items:center;justify-content:center;
+           font-size:17px;flex-shrink:0;}
+    .chat-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;}
+    .chat-body::-webkit-scrollbar{display:none;}
+    .ai-msg,.user-msg{display:flex;flex-direction:column;max-width:88%;}
+    .ai-msg{align-self:flex-start;}
+    .user-msg{align-self:flex-end;}
+    .ai-bbl{padding:11px 14px;background:var(--surf);color:var(--text);
+            border-radius:4px 16px 16px 16px;font-size:14px;line-height:1.65;
+            box-shadow:var(--sh);}
+    .user-bbl{padding:11px 14px;
+              background:linear-gradient(135deg,#1DC98A,#0D9060);
+              color:#fff;border-radius:16px 4px 16px 16px;
+              font-size:14px;line-height:1.65;}
+    .msg-t{font-size:10px;color:var(--t3);margin-top:3px;}
+    .ai-msg .msg-t{align-self:flex-start;margin-left:4px;}
+    .user-msg .msg-t{align-self:flex-end;}
+    .typing-wrap{display:flex;align-items:flex-end;gap:8px;}
+    .typing-bbl{padding:12px 16px;background:var(--surf);border-radius:4px 16px 16px 16px;
+                box-shadow:var(--sh);display:flex;gap:4px;align-items:center;}
+    .tdot{width:7px;height:7px;border-radius:50%;background:var(--t3);}
+    .tdot:nth-child(1){animation:tdot .8s ease-in-out infinite;}
+    .tdot:nth-child(2){animation:tdot .8s ease-in-out .15s infinite;}
+    .tdot:nth-child(3){animation:tdot .8s ease-in-out .3s infinite;}
+    @keyframes tdot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+    .qr-bar{display:flex;flex-wrap:wrap;gap:7px;padding:8px 16px 10px;
+            background:var(--surf);border-top:1px solid var(--border);flex-shrink:0;}
+    .qr-chip{padding:8px 14px;border:1.5px solid var(--g);border-radius:20px;
+             font-size:13px;font-weight:500;color:var(--g);cursor:pointer;
+             background:var(--gt);transition:all .15s;font-family:inherit;}
+    .qr-chip:hover,.qr-chip:active{background:var(--g);color:#fff;}
+    .chat-bar{padding:10px 12px;background:var(--surf);border-top:1px solid var(--border);
+              display:flex;align-items:center;gap:8px;flex-shrink:0;}
+    .chat-inp{flex:1;border:1.5px solid var(--border);border-radius:20px;padding:9px 14px;
+              font-family:inherit;font-size:14px;outline:none;background:var(--bg);}
+    .chat-inp:focus{border-color:var(--g);}
+    .chat-send{width:38px;height:38px;background:var(--g);border:none;
+               border-radius:50%;color:#fff;font-size:14px;
+               cursor:pointer;display:flex;align-items:center;justify-content:center;}
+
+    /* ── PROGRESS ── */
+    .stat-card{background:var(--surf);border-radius:14px;padding:14px;box-shadow:var(--sh);}
+    .stat-v{font-size:26px;font-weight:800;color:var(--text);}
+    .stat-l{font-size:11px;color:var(--t3);font-weight:500;margin-top:2px;}
+    .stat-trend{font-size:12px;margin-top:5px;}
+    .bar-chart{display:flex;align-items:flex-end;gap:5px;height:80px;}
+    .bc-col{display:flex;flex-direction:column;align-items:center;flex:1;gap:4px;}
+    .bc-bar{width:100%;border-radius:4px 4px 0 0;background:var(--gt);transition:height .5s;}
+    .bc-bar.filled{background:var(--g);}
+    .bc-lbl{font-size:10px;color:var(--t3);}
+    .slider-row{margin-bottom:16px;}
+    .slider-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;}
+    input[type=range]{width:100%;accent-color:var(--g);cursor:pointer;height:5px;}
+
+    /* ── BLOOD WORK ── */
+    .bw-card{background:var(--surf);border-radius:12px;padding:13px 14px;
+             margin-bottom:8px;border:1.5px solid var(--border);transition:border-color .3s;}
+    .bw-card.ok{border-color:#A7F3D0;}
+    .bw-card.bad{border-color:#FECACA;}
+    .bw-vals{display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:8px;}
+    .bw-inp{width:110px;text-align:right;border:1.5px solid var(--border);
+            border-radius:8px;padding:7px 10px;font-family:inherit;
+            font-size:14px;outline:none;transition:border-color .2s;}
+    .bw-inp:focus{border-color:var(--g);}
+    .bw-status{font-size:11px;font-weight:600;margin-top:5px;}
+    .bw-ok{color:var(--gd);}
+    .bw-bad{color:var(--red);}
+
+    /* ── LOG INJECTION ── */
+    .site-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+    .site-btn{border:2px solid var(--border);border-radius:12px;padding:12px 6px;
+              text-align:center;cursor:pointer;font-family:inherit;font-size:12px;
+              font-weight:500;color:var(--t2);background:var(--surf);transition:all .2s;}
+    .site-btn:hover{border-color:var(--t3);}
+    .site-btn.sel{background:var(--gt);border-color:var(--g);color:var(--gd);}
+    .site-em{font-size:26px;display:block;margin-bottom:4px;}
+    .mood-tag{padding:8px 14px;border:1.5px solid var(--border);border-radius:20px;
+              font-size:13px;font-weight:500;color:var(--t2);cursor:pointer;
+              transition:all .2s;background:var(--surf);}
+    .mood-tag.sel{background:var(--gt);border-color:var(--g);color:var(--gd);}
+
+    /* ── SETTINGS ── */
+    .set-item{display:flex;align-items:center;gap:12px;padding:13px 0;
+              border-bottom:1px solid var(--border);cursor:pointer;}
+    .set-item:last-child{border-bottom:none;}
+    .set-ic{width:36px;height:36px;border-radius:10px;display:flex;
+            align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+
+    /* ── TOAST ── */
+    .toast{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);
+           background:#1A1A2E;color:#fff;padding:12px 20px;border-radius:12px;
+           font-size:14px;font-weight:500;white-space:nowrap;
+           box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;
+           transition:opacity .3s ease;pointer-events:none;z-index:100;}
+    .toast.show{opacity:1;}
+
+    /* misc helpers */
+    .mt2{margin-top:2px;}.mt6{margin-top:6px;}.mt10{margin-top:10px;}
+    .mb10{margin-bottom:10px;}.mb6{margin-bottom:6px;}
+    .fw8{font-weight:800;}.tg{color:var(--g);}
+    .red{color:var(--red);}.amber{color:var(--amber);}
+    .g6{gap:6px;}.g10{gap:10px;}
+    .row.sb{justify-content:space-between;}
+    .row{display:flex;align-items:center;}
+
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ PHONE ═══════════════════ -->
+<div class="phone-frame">
+  <div class="phone-screen">
+
+    <!-- SPLASH -->
+    <div class="screen active" id="s-splash">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;">
+        <div class="sp-logo">🧬</div>
+        <div class="sp-name">Peptide<span>Pal</span></div>
+        <div class="sp-tag">Your personalised peptide guide</div>
+        <div class="sp-dots">
+          <div class="spd"></div><div class="spd"></div><div class="spd"></div>
+        </div>
+      </div>
+      <div style="padding-bottom:32px;text-align:center;font-size:12px;color:var(--t3);">v1.0 · Built for beginners</div>
+    </div>
+
+    <!-- ONBOARDING -->
+    <div class="screen" id="s-onboarding" style="background:#fff;">
+      <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+
+        <!-- Slide 1 -->
+        <div class="ob-slide active" id="ob-0">
+          <div class="ob-illo" style="background:linear-gradient(160deg,#E8FDF5,#D1FAE5);">
+            <svg width="240" height="220" viewBox="0 0 240 220">
+              <circle cx="120" cy="110" r="42" fill="#16B87A" opacity=".1"/>
+              <circle cx="120" cy="110" r="26" fill="#16B87A" opacity=".2"/>
+              <circle cx="120" cy="110" r="14" fill="#16B87A"/>
+              <circle cx="120" cy="110" r="5" fill="#fff"/>
+              <circle cx="54" cy="68" r="19" fill="#16B87A" opacity=".15"/>
+              <circle cx="54" cy="68" r="11" fill="#16B87A" opacity=".4"/>
+              <circle cx="186" cy="68" r="15" fill="#0D9060" opacity=".15"/>
+              <circle cx="186" cy="68" r="9" fill="#0D9060" opacity=".45"/>
+              <circle cx="50" cy="158" r="17" fill="#16B87A" opacity=".15"/>
+              <circle cx="50" cy="158" r="10" fill="#16B87A" opacity=".4"/>
+              <circle cx="192" cy="152" r="21" fill="#0D9060" opacity=".12"/>
+              <circle cx="192" cy="152" r="12" fill="#0D9060" opacity=".35"/>
+              <line x1="120" y1="110" x2="54" y2="68" stroke="#16B87A" stroke-width="2" stroke-dasharray="5 3" opacity=".5"/>
+              <line x1="120" y1="110" x2="186" y2="68" stroke="#16B87A" stroke-width="2" stroke-dasharray="5 3" opacity=".4"/>
+              <line x1="120" y1="110" x2="50" y2="158" stroke="#16B87A" stroke-width="2" stroke-dasharray="5 3" opacity=".5"/>
+              <line x1="120" y1="110" x2="192" y2="152" stroke="#16B87A" stroke-width="2" stroke-dasharray="5 3" opacity=".4"/>
+              <circle cx="34" cy="44" r="5" fill="#16B87A" opacity=".2"/>
+              <circle cx="206" cy="170" r="6" fill="#0D9060" opacity=".18"/>
+              <circle cx="200" cy="38" r="4" fill="#16B87A" opacity=".15"/>
+            </svg>
+          </div>
+          <div style="padding:28px 28px 16px;">
+            <div style="font-size:24px;font-weight:800;color:var(--text);line-height:1.25;margin-bottom:10px;">Science-backed peptide guidance</div>
+            <div class="body2">PeptidePal puts decades of peptide research in your pocket — explained in plain English, tailored to your body and goals.</div>
+          </div>
+        </div>
+
+        <!-- Slide 2 -->
+        <div class="ob-slide" id="ob-1">
+          <div class="ob-illo" style="background:linear-gradient(160deg,#EFF6FF,#DBEAFE);">
+            <svg width="240" height="220" viewBox="0 0 240 220">
+              <circle cx="120" cy="110" r="80" fill="none" stroke="#3B82F6" stroke-width="1.5" stroke-dasharray="6 4" opacity=".2"/>
+              <circle cx="120" cy="110" r="56" fill="none" stroke="#3B82F6" stroke-width="2" opacity=".3"/>
+              <circle cx="120" cy="110" r="35" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2.5" opacity=".6"/>
+              <circle cx="120" cy="110" r="16" fill="#DBEAFE" stroke="#3B82F6" stroke-width="2"/>
+              <circle cx="120" cy="110" r="7" fill="#3B82F6"/>
+              <line x1="26" y1="38" x2="112" y2="105" stroke="#16B87A" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+              <polygon points="110,93 124,107 107,115" fill="#16B87A" opacity=".9"/>
+              <rect x="148" y="56" width="78" height="26" rx="8" fill="#fff" opacity=".95" filter="drop-shadow(0 1px 4px rgba(0,0,0,.08))"/>
+              <rect x="153" y="61" width="10" height="10" rx="3" fill="#16B87A" opacity=".7"/>
+              <rect x="168" y="64" width="44" height="5" rx="2.5" fill="#E2E8F0"/>
+              <rect x="148" y="89" width="78" height="26" rx="8" fill="#fff" opacity=".95" filter="drop-shadow(0 1px 4px rgba(0,0,0,.08))"/>
+              <rect x="153" y="94" width="10" height="10" rx="3" fill="#0D9060" opacity=".7"/>
+              <rect x="168" y="97" width="34" height="5" rx="2.5" fill="#E2E8F0"/>
+              <rect x="148" y="122" width="78" height="26" rx="8" fill="#fff" opacity=".75"/>
+              <rect x="153" y="127" width="10" height="10" rx="3" fill="#16B87A" opacity=".4"/>
+              <rect x="168" y="130" width="40" height="5" rx="2.5" fill="#E2E8F0"/>
+            </svg>
+          </div>
+          <div style="padding:28px 28px 16px;">
+            <div style="font-size:24px;font-weight:800;color:var(--text);line-height:1.25;margin-bottom:10px;">Set a goal. Get your perfect stack.</div>
+            <div class="body2">Tell us what you want — muscle, fat loss, longevity, recovery. Our AI builds a peptide cycle matched to your experience and budget in seconds.</div>
+          </div>
+        </div>
+
+        <!-- Slide 3 -->
+        <div class="ob-slide" id="ob-2">
+          <div class="ob-illo" style="background:linear-gradient(160deg,#FFF7ED,#FEF3C7);">
+            <svg width="240" height="200" viewBox="0 0 240 200">
+              <rect x="20" y="165" width="200" height="2" rx="1" fill="#F59E0B" opacity=".25"/>
+              <rect x="32" y="128" width="24" height="37" rx="5" fill="#F59E0B" opacity=".2"/>
+              <rect x="66" y="106" width="24" height="59" rx="5" fill="#F59E0B" opacity=".35"/>
+              <rect x="100" y="82" width="24" height="83" rx="5" fill="#F59E0B" opacity=".5"/>
+              <rect x="134" y="58" width="24" height="107" rx="5" fill="#F59E0B" opacity=".7"/>
+              <rect x="168" y="34" width="24" height="131" rx="5" fill="#F59E0B" opacity=".9"/>
+              <polyline points="44,125 78,103 112,79 146,55 180,31"
+                fill="none" stroke="#F59E0B" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="180" cy="31" r="6" fill="#F59E0B"/>
+              <circle cx="180" cy="31" r="3" fill="#fff"/>
+              <circle cx="52" cy="50" r="18" fill="#16B87A" opacity=".12"/>
+              <circle cx="52" cy="50" r="11" fill="#16B87A" opacity=".25"/>
+              <text x="52" y="55" text-anchor="middle" font-size="11" fill="#16B87A" font-weight="700" font-family="DM Sans,sans-serif">12</text>
+              <text x="52" y="70" text-anchor="middle" font-size="9" fill="#16B87A" opacity=".8" font-family="DM Sans,sans-serif">streak</text>
+              <text x="44" y="181" text-anchor="middle" font-size="10" fill="#A4A6B8" font-family="DM Sans,sans-serif">W1</text>
+              <text x="78" y="181" text-anchor="middle" font-size="10" fill="#A4A6B8" font-family="DM Sans,sans-serif">W2</text>
+              <text x="112" y="181" text-anchor="middle" font-size="10" fill="#A4A6B8" font-family="DM Sans,sans-serif">W3</text>
+              <text x="146" y="181" text-anchor="middle" font-size="10" fill="#A4A6B8" font-family="DM Sans,sans-serif">W4</text>
+              <text x="180" y="181" text-anchor="middle" font-size="10" fill="#F59E0B" font-weight="600" font-family="DM Sans,sans-serif">W5</text>
+            </svg>
+          </div>
+          <div style="padding:28px 28px 16px;">
+            <div style="font-size:24px;font-weight:800;color:var(--text);line-height:1.25;margin-bottom:10px;">Track every step. Keep improving.</div>
+            <div class="body2">Log injections in seconds. Monitor sleep, energy and recovery. PeptidePal learns from your data and optimises your protocol every cycle.</div>
+          </div>
+        </div>
+
+      </div><!-- /slides -->
+
+      <!-- Footer -->
+      <div style="padding:16px 24px 28px;background:#fff;flex-shrink:0;">
+        <div class="row sb mb20">
+          <div class="sdots">
+            <div class="sdot active" id="d0"></div>
+            <div class="sdot" id="d1"></div>
+            <div class="sdot" id="d2"></div>
+          </div>
+          <button class="btn-ghost btn-sm" id="skip-btn" onclick="goTo('signup')" style="padding:8px 12px;">Skip</button>
+        </div>
+        <button class="btn btn-p" id="ob-btn" onclick="obNext()">
+          Get started &nbsp;<i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- SIGN UP -->
+    <div class="screen" id="s-signup">
+      <div class="sbar"><div class="di"></div><span class="stime">9:41</span>
+        <div class="sicons"><i class="fa-solid fa-signal si"></i><i class="fa-solid fa-battery-three-quarters si"></i></div>
+      </div>
+      <div class="sbody p20" style="padding-top:16px;">
+        <div class="row g8 mb20 mt4">
+          <div style="width:36px;height:36px;background:linear-gradient(135deg,#1DC98A,#0D9060);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;">🧬</div>
+          <div style="font-size:20px;font-weight:800;color:var(--text);">Peptide<span class="tg">Pal</span></div>
+        </div>
+        <div class="h2 mb4">Create your account</div>
+        <div class="body2 mb24">Free to start — no credit card needed.</div>
+        <button class="oauth mb8" onclick="goTo('disclaimer')">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          Continue with Google
+        </button>
+        <button class="oauth mb4" onclick="goTo('disclaimer')">
+          <i class="fa-brands fa-apple" style="font-size:18px;"></i> Continue with Apple
+        </button>
+        <div class="sep">
+          <div class="sep-line"></div><span class="cap">or sign up with email</span><div class="sep-line"></div>
+        </div>
+        <div class="ig"><label class="il">Full name</label><input class="inp" type="text" placeholder="Alex Johnson"></div>
+        <div class="ig"><label class="il">Email address</label><input class="inp" type="email" placeholder="alex@example.com"></div>
+        <div class="ig" style="margin-bottom:24px;position:relative;">
+          <label class="il">Password</label>
+          <input class="inp" type="password" placeholder="8+ characters" id="pw-inp" style="padding-right:44px;">
+          <button id="pw-toggle" onclick="togglePw()" style="position:absolute;right:14px;bottom:13px;border:none;background:none;color:var(--t3);cursor:pointer;font-size:16px;">
+            <i class="fa-regular fa-eye" id="pw-icon"></i>
+          </button>
+        </div>
+        <button class="btn btn-p mb16" onclick="goTo('disclaimer')">Create free account &nbsp;<i class="fa-solid fa-arrow-right"></i></button>
+        <div class="cap tc mb12" style="color:var(--t2);">By signing up you agree to our <span class="tg" style="cursor:pointer;">Terms</span> &amp; <span class="tg" style="cursor:pointer;">Privacy Policy</span></div>
+        <div class="body2 tc">Already have an account? <span class="tg fw6" style="cursor:pointer;">Log in</span></div>
+      </div>
+    </div>
+
+    <!-- DISCLAIMER -->
+    <div class="screen" id="s-disclaimer">
+      <div class="sbar"><div class="di"></div><span class="stime">9:41</span>
+        <div class="sicons"><i class="fa-solid fa-signal si"></i><i class="fa-solid fa-battery-three-quarters si"></i></div>
+      </div>
+      <div class="nhd">
+        <button class="back-btn" onclick="goTo('signup')"><i class="fa-solid fa-chevron-left"></i></button>
+        <span class="nt">Safety notice</span>
+      </div>
+      <div class="sbody p16" id="disc-scroll" onscroll="onDiscScroll()">
+        <div class="card mb16" style="text-align:center;padding:24px 20px;">
+          <div style="width:64px;height:64px;background:#FEF3C7;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 14px;">⚠️</div>
+          <div class="h3 mb8">Read before continuing</div>
+          <div class="body2">PeptidePal is educational only. It does not provide medical advice or replace a qualified healthcare professional.</div>
+        </div>
+        <div class="card mb16" style="padding:8px 16px;">
+          <div class="disc-item">
+            <div class="disc-ic" style="background:#FEF3C7;"><i class="fa-solid fa-stethoscope" style="color:#D97706;"></i></div>
+            <div><div class="h4 mb4">Not medical advice</div><div class="body2 f13">Always consult a qualified doctor before starting any peptide protocol.</div></div>
+          </div>
+          <div class="disc-item">
+            <div class="disc-ic" style="background:#EFF6FF;"><i class="fa-solid fa-user-doctor" style="color:#3B82F6;"></i></div>
+            <div><div class="h4 mb4">Consult your healthcare provider</div><div class="body2 f13">Especially important if you have pre-existing conditions or take medication.</div></div>
+          </div>
+          <div class="disc-item">
+            <div class="disc-ic" style="background:var(--gt);"><i class="fa-solid fa-id-card" style="color:var(--g);"></i></div>
+            <div><div class="h4 mb4">Must be 18 or older</div><div class="body2 f13">By continuing you confirm you are at least 18 years of age.</div></div>
+          </div>
+          <div class="disc-item">
+            <div class="disc-ic" style="background:#F5F3FF;"><i class="fa-solid fa-scale-balanced" style="color:#7C3AED;"></i></div>
+            <div><div class="h4 mb4">Legal responsibility is yours</div><div class="body2 f13">Ensure peptide use is legal and permitted in your country or region.</div></div>
+          </div>
+          <div class="disc-item">
+            <div class="disc-ic" style="background:#FEF2F2;"><i class="fa-solid fa-flask" style="color:#EF4444;"></i></div>
+            <div><div class="h4 mb4">Research chemicals</div><div class="body2 f13">Most peptides listed are not licensed medicines. Use responsibly and at your own risk.</div></div>
+          </div>
+        </div>
+        <div class="body2 mb8 f13" style="line-height:1.8;color:var(--t2);">By tapping "I accept", you confirm you have read this notice and understand PeptidePal cannot be held responsible for decisions you make regarding your health.</div>
+        <div style="height:24px;"></div>
+      </div>
+      <div style="padding:12px 16px 24px;background:#fff;border-top:1px solid var(--border);flex-shrink:0;">
+        <div id="disc-hint" class="cap tc mb10" style="color:var(--amber);">↑ Scroll down to read, then accept</div>
+        <button class="btn btn-p" id="disc-btn" disabled style="opacity:.4;" onclick="goTo('profile1')">
+          <i class="fa-solid fa-shield-check"></i> &nbsp;I understand and accept
+        </button>
+      </div>
+    </div>
+
+    <!-- PROFILE 1: BASICS -->
+    <div class="screen" id="s-profile1">
+      <div class="sbar"><div class="di"></div><span class="stime">9:41</span>
+        <div class="sicons"><i class="fa-solid fa-signal si"></i><i class="fa-solid fa-battery-three-quarters si"></i></div>
+      </div>
+      <div class="nhd">
+        <button class="back-btn" onclick="goTo('disclaimer')"><i class="fa-solid fa-chevron-left"></i></button>
+        <span class="nt">Your profile</span>
+        <div class="sdots" style="margin-left:auto;">
+          <div class="sdot active"></div><div class="sdot"></div><div class="sdot"></div>
+        </div>
+      </div>
+      <div class="sbody p16" style="padding-top:20px;">
+        <div class="h2 mb4">The basics</div>
+        <div class="body2 mb24">Helps us personalise dosing and recommendations for your body.</div>
+        <div class="ig"><label class="il">First name</label>
+          <input class="inp" type="text" placeholder="Alex"></div>
+        <div class="irow">
+          <div class="ig"><label class="il">Age</label><input class="inp" type="number" placeholder="28" min="18" max="80"></div>
+          <div class="ig"><label class="il">Height</label>
+            <div style="display:flex;">
+              <input class="inp" type="number" placeholder="178" style="border-radius:12px 0 0 12px;border-right:none;flex:1;">
+              <div style="padding:0 12px;border:1.5px solid var(--border);border-left:none;border-radius:0 12px 12px 0;display:flex;align-items:center;font-size:13px;color:var(--t2);background:#fff;">cm</div>
+            </div>
+          </div>
+        </div>
+        <div class="ig">
+          <label class="il">Weight</label>
+          <div style="display:flex;">
+            <input class="inp" type="number" placeholder="82" style="border-radius:12px 0 0 12px;border-right:none;flex:1;">
+            <div style="border:1.5px solid var(--border);border-left:none;border-radius:0 12px 12px 0;display:flex;overflow:hidden;background:#fff;">
+              <button id="wu-kg" onclick="setWU('kg')" style="padding:0 13px;border:none;background:var(--g);color:#fff;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .2s;">kg</button>
+              <button id="wu-lb" onclick="setWU('lb')" style="padding:0 13px;border:none;background:transparent;color:var(--t2);font-family:inherit;font-size:13px;cursor:pointer;transition:background .2s;">lbs</button>
+            </div>
+          </div>
+        </div>
+        <div class="ig">
+          <label class="il">Sex at birth</label>
+          <div class="seg" id="sex-seg">
+            <button class="seg-btn" id="sx-m" onclick="setSex('m')"><i class="fa-solid fa-mars" style="color:#3B82F6;margin-right:5px;"></i>Male</button>
+            <button class="seg-btn" id="sx-f" onclick="setSex('f')"><i class="fa-solid fa-venus" style="color:#EC4899;margin-right:5px;"></i>Female</button>
+            <button class="seg-btn" id="sx-o" onclick="setSex('o')">Other</button>
+          </div>
+        </div>
+        <div class="card" style="background:var(--gt);border:1px solid #A7F3D0;">
+          <div class="row g8 mb4"><i class="fa-solid fa-lock" style="color:var(--g);font-size:14px;"></i><span class="h4" style="font-size:14px;">Your data is private</span></div>
+          <div class="body2 f13">Stored securely. Used only to personalise your recommendations. Never shared or sold.</div>
+        </div>
+      </div>
+      <div style="padding:12px 16px 24px;flex-shrink:0;">
+        <button class="btn btn-p" onclick="goTo('profile2')">Next &nbsp;<i class="fa-solid fa-arrow-right"></i></button>
+      </div>
+    </div>
+
+    <!-- PROFILE 2: EXPERIENCE -->
+    <div class="screen" id="s-profile2">
+      <div class="sbar"><div class="di"></div><span class="stime">9:41</span>
+        <div class="sicons"><i class="fa-solid fa-signal si"></i><i class="fa-solid fa-battery-three-quarters si"></i></div>
+      </div>
+      <div class="nhd">
+        <button class="back-btn" onclick="goTo('profile1')"><i class="fa-solid fa-chevron-left"></i></button>
+        <span class="nt">Experience level</span>
+        <div class="sdots" style="margin-left:auto;">
+          <div class="sdot done"></div><div class="sdot active"></div><div class="sdot"></div>
+        </div>
+      </div>
+      <div class="sbody p16" style="padding-top:20px;">
+        <div class="h2 mb4">Peptide experience</div>
+        <div class="body2 mb24">Be honest — this directly affects your dosing recommendations.</div>
+        <div class="exp-card" id="ec-beg" onclick="selExp('beg')">
+          <div class="exp-icon" style="background:#ECFDF5;">🌱</div>
+          <div class="h4 mb6">Complete beginner</div>
+          <div class="body2 f13">Never used peptides before. I want a simple, safe protocol to start learning.</div>
+          <div class="row g8 mt12 wrap">
+            <span class="pill pg" style="font-size:11px;"><i class="fa-solid fa-shield" style="font-size:10px;"></i>Conservative dosing</span>
+            <span class="pill pgr" style="font-size:11px;">Full guidance</span>
+          </div>
+        </div>
+        <div class="exp-card" id="ec-int" onclick="selExp('int')">
+          <div class="exp-icon" style="background:var(--gt);">💪</div>
+          <div class="h4 mb6">Some experience</div>
+          <div class="body2 f13">Used a GH secretagogue or healing peptide. Comfortable with subcutaneous injection.</div>
+          <div class="row g8 mt12 wrap">
+            <span class="pill pgr" style="font-size:11px;">Standard dosing</span>
+            <span class="pill pgr" style="font-size:11px;">Stack combinations</span>
+          </div>
+        </div>
+        <div class="exp-card" id="ec-adv" onclick="selExp('adv')">
+          <div class="exp-icon" style="background:#FEF3C7;">🔬</div>
+          <div class="h4 mb6">Advanced user</div>
+          <div class="body2 f13">Multiple cycles. Familiar with blood work, receptor desensitisation and custom protocols.</div>
+          <div class="row g8 mt12 wrap">
+            <span class="pill pa" style="font-size:11px;">Full 31 compounds</span>
+            <span class="pill pgr" style="font-size:11px;">Complex stacks</span>
+          </div>
+        </div>
+      </div>
+      <div style="padding:12px 16px 24px;flex-shrink:0;">
+        <button class="btn btn-p" id="exp-btn" onclick="goTo('profile3')" disabled style="opacity:.4;">
+          Next &nbsp;<i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- PROFILE 3: HEALTH -->
+    <div class="screen" id="s-profile3">
+      <div class="sbar"><div class="di"></div><span class="stime">9:41</span>
+        <div class="sicons"><i class="fa-solid fa-signal si"></i><i class="fa-solid fa-battery-three-quarters si"></i></div>
+      </div>
+      <div class="nhd">
+        <button class="back-btn" onclick="goTo('profile2')"><i class="fa-solid fa-chevron-left"></i></button>
+        <span class="nt">Health info</span>
+        <div class="sdots" style="margin-left:auto;">
+          <div class="sdot done"></div><div class="sdot done"></div><div class="sdot active"></div>
+        </div>
+      </div>
+      <div class="sbody p16" style="padding-top:20px;">
+        <div class="h2 mb4">Any health conditions?</div>
+        <div class="body2 mb20">We use this to flag safety warnings in your stack. Encrypted and private.</div>
+        <div class="card mb16" style="padding:4px 16px;">
+          <div class="tw">
+            <div><div class="h4" style="font-size:14px;">Diabetes / insulin resistance</div><div class="cap mt4">GH peptides can affect blood glucose</div></div>
+            <div class="tog" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="tw">
+            <div><div class="h4" style="font-size:14px;">Thyroid condition</div><div class="cap mt4">Some peptides interact with thyroid axis</div></div>
+            <div class="tog" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="tw">
+            <div><div class="h4" style="font-size:14px;">Cardiovascular condition</div><div class="cap mt4">Affects certain compound recommendations</div></div>
+            <div class="tog" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="tw">
+            <div><div class="h4" style="font-size:14px;">Active cancer or cancer history</div><div class="cap mt4">IGF-1 elevating compounds are contraindicated</div></div>
+            <div class="tog" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="tw">
+            <div><div class="h4" style="font-size:14px;">On prescription medication</div><div class="cap mt4">May interact with certain compounds</div></div>
+            <div class="tog" onclick="this.classList.toggle('on')"></div>
+          </div>
+        </div>
+        <button class="btn btn-o mb12" onclick="goTo('placeholder')" style="font-size:14px;border-radius:12px;">
+          <i class="fa-solid fa-circle-check" style="color:var(--g);"></i> &nbsp;None of the above — all clear
+        </button>
+        <div class="card" style="background:#FEF3C7;border:1px solid #FDE68A;">
+          <div class="row g8 mb4"><i class="fa-solid fa-triangle-exclamation" style="color:#D97706;"></i><span class="h4" style="font-size:14px;">Always consult your doctor</span></div>
+          <div class="body2 f13">If any of the above apply, speak with your physician before starting a peptide protocol.</div>
+        </div>
+      </div>
+      <div style="padding:12px 16px 24px;flex-shrink:0;">
+        <button class="btn btn-p" onclick="goTo('goals')">
+          Continue to goal selection &nbsp;<i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+
+    <!-- ══════════ GOALS ══════════ -->
+    <div class="screen" id="s-goals">
+      <div class="sbar"><div class="di"></div><span class="stime">9:41</span>
+        <div class="sicons"><i class="fa-solid fa-signal si"></i><i class="fa-solid fa-battery-three-quarters si"></i></div>
+      </div>
+      <div class="sbody" style="padding:16px;padding-top:20px;">
+        <div class="h2 mb4">What's your goal?</div>
+        <div class="body2 mb20">Select the one that matters most right now. You can change it any time.</div>
+
+        <div class="gc" id="g-muscle" data-goal="muscle">
+          <div class="gc-icon" style="background:#EEF2FF;">💪</div>
+          <div style="flex:1;"><div class="h4">Muscle &amp; strength</div><div class="body2 f13 mt2">Build lean mass, increase power output and performance</div></div>
+          <div class="gc-chk"><i class="fa-solid fa-check"></i></div>
+        </div>
+        <div class="gc" id="g-fat" data-goal="fat">
+          <div class="gc-icon" style="background:#FFF7ED;">🔥</div>
+          <div style="flex:1;"><div class="h4">Fat loss</div><div class="body2 f13 mt2">Targeted lipolysis, visceral fat reduction, recomposition</div></div>
+          <div class="gc-chk"><i class="fa-solid fa-check"></i></div>
+        </div>
+        <div class="gc" id="g-long" data-goal="long">
+          <div class="gc-icon" style="background:#ECFDF5;">⏳</div>
+          <div style="flex:1;"><div class="h4">Longevity &amp; anti-ageing</div><div class="body2 f13 mt2">Cellular repair, telomere support, energy and vitality</div></div>
+          <div class="gc-chk"><i class="fa-solid fa-check"></i></div>
+        </div>
+        <div class="gc" id="g-recov" data-goal="recov">
+          <div class="gc-icon" style="background:#FFF1F2;">🩹</div>
+          <div style="flex:1;"><div class="h4">Recovery &amp; repair</div><div class="body2 f13 mt2">Injury healing, tissue repair, reduced inflammation</div></div>
+          <div class="gc-chk"><i class="fa-solid fa-check"></i></div>
+        </div>
+        <div class="gc" id="g-cog" data-goal="cog">
+          <div class="gc-icon" style="background:#F0F9FF;">🧠</div>
+          <div style="flex:1;"><div class="h4">Cognitive performance</div><div class="body2 f13 mt2">Focus, memory, mood, neuroprotection</div></div>
+          <div class="gc-chk"><i class="fa-solid fa-check"></i></div>
+        </div>
+        <div class="gc" id="g-sex" data-goal="sex">
+          <div class="gc-icon" style="background:#FDF4FF;">❤️</div>
+          <div style="flex:1;"><div class="h4">Sexual health &amp; libido</div><div class="body2 f13 mt2">Drive, function, intimacy and hormonal support</div></div>
+          <div class="gc-chk"><i class="fa-solid fa-check"></i></div>
+        </div>
+        <div style="height:16px;"></div>
+      </div>
+      <div style="padding:12px 16px 24px;flex-shrink:0;">
+        <button class="btn btn-p" id="goal-btn" disabled style="opacity:.4;" onclick="onGoalContinue()">
+          Continue &nbsp;<i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ══════════ AI QUESTIONS ══════════ -->
+    <div class="screen" id="s-aiquestions">
+      <div class="sbar"><div class="di"></div><span class="stime">9:41</span>
+        <div class="sicons"><i class="fa-solid fa-signal si"></i><i class="fa-solid fa-battery-three-quarters si"></i></div>
+      </div>
+      <div class="nhd">
+        <button class="back-btn" onclick="goTo('goals')"><i class="fa-solid fa-chevron-left"></i></button>
+        <div style="flex:1;">
+          <div class="nt" style="font-size:15px;">PeptidePal AI</div>
+          <div style="font-size:11px;color:var(--g);font-weight:500;">● online</div>
+        </div>
+        <div style="width:34px;height:34px;background:linear-gradient(135deg,#1DC98A,#0D9060);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;">🤖</div>
+      </div>
+      <div class="sbody" id="aiq-body">
+        <div id="aiq-messages" style="display:flex;flex-direction:column;gap:12px;padding:16px;"></div>
+      </div>
+      <div id="aiq-chips" style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px 12px;flex-shrink:0;border-top:1px solid var(--border);background:#fff;"></div>
+    </div>
+
+    <!-- ══════════ GENERATING ══════════ -->
+    <div class="screen" id="s-generating">
+      <div class="sbar"><div class="di"></div><span class="stime">9:41</span>
+        <div class="sicons"><i class="fa-solid fa-signal si"></i><i class="fa-solid fa-battery-three-quarters si"></i></div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;text-align:center;">
+        <div class="gen-rings" style="margin-bottom:32px;">
+          <div class="gr gr1"></div>
+          <div class="gr gr2"></div>
+          <div class="gr gr3"></div>
+          <div class="gen-inner">🧬</div>
+        </div>
+        <div class="h3 mb8" id="gen-msg">Analysing your profile…</div>
+        <div class="body2" style="color:var(--t2);margin-bottom:28px;">Building your personalised peptide cycle</div>
+        <div style="display:flex;gap:8px;">
+          <div style="width:7px;height:7px;border-radius:50%;background:var(--g);animation:genPulse 1.2s ease-in-out infinite;"></div>
+          <div style="width:7px;height:7px;border-radius:50%;background:var(--g);animation:genPulse 1.2s ease-in-out .2s infinite;"></div>
+          <div style="width:7px;height:7px;border-radius:50%;background:var(--g);animation:genPulse 1.2s ease-in-out .4s infinite;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ STACK RESULT ══════════ -->
+    <div class="screen" id="s-stack">
+      <div class="sbar"><div class="di"></div><span class="stime">9:41</span>
+        <div class="sicons"><i class="fa-solid fa-signal si"></i><i class="fa-solid fa-battery-three-quarters si"></i></div>
+      </div>
+      <div class="nhd">
+        <span class="nt">Your stack</span>
+        <span class="badge-pill pg" id="stack-goal-badge">Muscle &amp; strength</span>
+      </div>
+      <div class="sbody p16">
+
+        <!-- AI insight -->
+        <div class="card mb16" style="background:linear-gradient(135deg,var(--gt),#D1FAE5);border:1px solid #A7F3D0;">
+          <div class="row g8 mb8">
+            <div style="width:32px;height:32px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">🤖</div>
+            <div class="h4">AI recommendation</div>
+          </div>
+          <div class="body2" id="stack-ai-insight">Based on your beginner profile, 4 training days and moderate budget, we recommend the gold-standard GH secretagogue pairing — safe, well-researched and powerful together.</div>
+        </div>
+
+        <div class="lbl mb10">Your compounds — cycle 1</div>
+
+        <!-- Compound 1 -->
+        <div class="cmpd-card mb12">
+          <div class="row sb mb10">
+            <div>
+              <div class="h4" style="font-size:16px;">CJC-1295 (No DAC)</div>
+              <div class="body2 f13 mt2">GH Secretagogue</div>
+            </div>
+            <span class="badge-pill pt">Core</span>
+          </div>
+          <div class="body2 f13 mb12">Triggers pulsatile GH release from your pituitary — the first half of the synergistic GH pair. Mimics your body's natural rhythm.</div>
+          <div class="ctags">
+            <div class="ctag"><i class="fa-solid fa-flask-vial tg"></i> 200 mcg</div>
+            <div class="ctag"><i class="fa-regular fa-moon tg"></i> Before bed</div>
+            <div class="ctag"><i class="fa-solid fa-rotate tg"></i> 5 on / 2 off</div>
+            <div class="ctag"><i class="fa-regular fa-calendar tg"></i> 8 weeks</div>
+          </div>
+        </div>
+
+        <!-- Compound 2 -->
+        <div class="cmpd-card mb12">
+          <div class="row sb mb10">
+            <div>
+              <div class="h4" style="font-size:16px;">Ipamorelin</div>
+              <div class="body2 f13 mt2">GH Secretagogue</div>
+            </div>
+            <span class="badge-pill pt">Core</span>
+          </div>
+          <div class="body2 f13 mb12">The cleanest GHRP — zero cortisol or prolactin spike. Paired with CJC it creates a 2–3× larger GH pulse than either compound alone.</div>
+          <div class="ctags">
+            <div class="ctag"><i class="fa-solid fa-flask-vial tg"></i> 200 mcg</div>
+            <div class="ctag"><i class="fa-regular fa-moon tg"></i> Before bed</div>
+            <div class="ctag"><i class="fa-solid fa-rotate tg"></i> 5 on / 2 off</div>
+            <div class="ctag"><i class="fa-regular fa-calendar tg"></i> 8 weeks</div>
+          </div>
+        </div>
+
+        <!-- Critical rule -->
+        <div class="card mb16" style="background:#FFF7ED;border:1px solid #FED7AA;">
+          <div class="row g8 mb6">
+            <i class="fa-solid fa-triangle-exclamation" style="color:#EA580C;font-size:15px;"></i>
+            <div class="h4" style="font-size:14px;">The one rule that makes or breaks results</div>
+          </div>
+          <div class="body2 f13">Do not eat for <strong>60–90 minutes</strong> before your injection. Insulin suppresses GH release completely — this is the most ignored and most critical rule.</div>
+        </div>
+
+        <!-- What to expect -->
+        <div class="card mb16">
+          <div class="h4 mb12">What to expect</div>
+          <div class="row g12 mb10">
+            <div style="width:52px;height:26px;background:#EFF6FF;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#1E40AF;flex-shrink:0;">Wk 2–4</div>
+            <div class="body2 f13">Deeper sleep, faster gym recovery, vivid dreams</div>
+          </div>
+          <div class="row g12">
+            <div style="width:52px;height:26px;background:var(--gt);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--gd);flex-shrink:0;">Wk 6–8</div>
+            <div class="body2 f13">Visible body composition changes — less fat, more definition</div>
+          </div>
+        </div>
+
+        <div style="height:8px;"></div>
+      </div>
+      <div style="padding:12px 16px 8px;flex-shrink:0;">
+        <button class="btn btn-p mb8" onclick="goTo('cyclesetup')">
+          <i class="fa-solid fa-syringe"></i> &nbsp;Start my cycle
+        </button>
+        <button class="btn btn-s mb4" onclick="goTo('library')" style="font-size:14px;">
+          Explore all 31 compounds
+        </button>
+      </div>
+      <div class="bnav">
+        <button class="bni active" onclick="goTo('stack')"><i class="fa-solid fa-house"></i><span>Home</span></button>
+        <button class="bni" onclick="goTo('library')"><i class="fa-solid fa-book-open"></i><span>Library</span></button>
+        <button class="bni" onclick="goTo('advisor')"><i class="fa-solid fa-wand-magic-sparkles"></i><span>AI</span></button>
+        <button class="bni" onclick="goTo('progress')"><i class="fa-solid fa-chart-line"></i><span>Progress</span></button>
+        <button class="bni" onclick="goTo('settings')"><i class="fa-solid fa-user"></i><span>Profile</span></button>
+      </div>
+    </div>
+
+    <!-- ══════════ CYCLE SETUP (RECON GUIDE) ══════════ -->
+    <div class="screen" id="s-cyclesetup">
+      <div class="sbar"><div class="di"></div><span class="stime">9:41</span>
+        <div class="sicons"><i class="fa-solid fa-signal si"></i><i class="fa-solid fa-battery-three-quarters si"></i></div>
+      </div>
+      <div class="nhd">
+        <button class="back-btn" onclick="goTo('stack')"><i class="fa-solid fa-chevron-left"></i></button>
+        <span class="nt">Reconstitution guide</span>
+      </div>
+      <div class="sbody p16">
+
+        <div class="card mb16" style="background:var(--gt);border:1px solid #A7F3D0;">
+          <div class="row g8 mb6"><i class="fa-solid fa-circle-info" style="color:var(--g);"></i><div class="h4 f14">Simpler than it looks</div></div>
+          <div class="body2 f13">You're mixing a powder with sterile water, then drawing a tiny amount into an insulin syringe. Takes 2 minutes once you know how. We'll walk you through it.</div>
+        </div>
+
+        <!-- Calculator -->
+        <div class="lbl mb10">Dosage calculator</div>
+        <div class="card mb16">
+          <div class="irow">
+            <div class="ig">
+              <label class="il">Vial size</label>
+              <select class="inp" id="cs-vial" onchange="calcDose()" style="cursor:pointer;">
+                <option value="5">5 mg (standard)</option>
+                <option value="2">2 mg</option>
+                <option value="10">10 mg</option>
+              </select>
+            </div>
+            <div class="ig">
+              <label class="il">BAC water added</label>
+              <select class="inp" id="cs-bac" onchange="calcDose()" style="cursor:pointer;">
+                <option value="2">2 ml (standard)</option>
+                <option value="1">1 ml</option>
+                <option value="3">3 ml</option>
+              </select>
+            </div>
+          </div>
+          <div class="ig" style="margin-bottom:12px;">
+            <label class="il">Desired dose (mcg)</label>
+            <input class="inp" type="number" id="cs-dose" value="200" min="50" max="500" oninput="calcDose()">
+          </div>
+          <div style="background:var(--bg);border-radius:12px;padding:16px;display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div class="lbl mb4">Draw this on syringe</div>
+              <div style="font-size:36px;font-weight:800;color:var(--g);" id="cs-result">8</div>
+              <div class="cap">units (100u insulin syringe)</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="cap mb4">Concentration</div>
+              <div class="h4 tg" id="cs-conc">2500 mcg/ml</div>
+              <div class="cap mt4">per ml</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Steps -->
+        <div class="lbl mb10">Step-by-step injection guide</div>
+        <div class="card mb16">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div class="body2 f13">Swab the vial top and your skin with an alcohol wipe. Wait 30 seconds for it to fully dry before proceeding.</div>
+          </div>
+          <div class="step-divider"></div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div class="body2 f13">Draw the correct amount of BAC water into the syringe. Inject it <strong>slowly down the side wall</strong> of the vial — never directly onto the powder.</div>
+          </div>
+          <div class="step-divider"></div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div class="body2 f13">Gently <strong>swirl</strong> the vial (never shake). Wait 2–3 minutes for the powder to fully dissolve. The liquid should become completely clear.</div>
+          </div>
+          <div class="step-divider"></div>
+          <div class="step-item">
+            <div class="step-num">4</div>
+            <div class="body2 f13">Draw the calculated units into a fresh syringe. Pinch a small fold of belly fat, insert at 45°, inject slowly. Done. Refrigerate the vial.</div>
+          </div>
+        </div>
+
+        <!-- Supplies needed -->
+        <div class="lbl mb10">What you need</div>
+        <div class="card mb16">
+          <div class="supply-row"><i class="fa-solid fa-check tg"></i><div class="body2 f13">Bacteriostatic water (BAC water) — 30ml vial</div></div>
+          <div class="supply-row"><i class="fa-solid fa-check tg"></i><div class="body2 f13">1ml insulin syringes (29–31 gauge, ½ inch needle)</div></div>
+          <div class="supply-row"><i class="fa-solid fa-check tg"></i><div class="body2 f13">Alcohol swabs / wipes</div></div>
+          <div class="supply-row"><i class="fa-solid fa-check tg"></i><div class="body2 f13">Sharps disposal container</div></div>
+          <div class="supply-row" style="border:none;"><i class="fa-solid fa-check tg"></i><div class="body2 f13">Refrigerator for storage (2–8°C, never freeze)</div></div>
+        </div>
+
+        <div style="height:8px;"></div>
+      </div>
+      <div style="padding:12px 16px 24px;flex-shrink:0;">
+        <button class="btn btn-p" onclick="goTo('reminders')">
+          Got it — set my reminders &nbsp;<i class="fa-solid fa-bell"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ══════════ REMINDERS ══════════ -->
+    <div class="screen" id="s-reminders">
+      <div class="sbar"><div class="di"></div><span class="stime">9:41</span>
+        <div class="sicons"><i class="fa-solid fa-signal si"></i><i class="fa-solid fa-battery-three-quarters si"></i></div>
+      </div>
+      <div class="nhd">
+        <button class="back-btn" onclick="goTo('cyclesetup')"><i class="fa-solid fa-chevron-left"></i></button>
+        <span class="nt">Set your reminders</span>
+      </div>
+      <div class="sbody p16">
+
+        <div class="body2 mb20">PeptidePal will remind you to fast, then inject — so you never miss a dose or eat too close to it.</div>
+
+        <!-- Injection time -->
+        <div class="lbl mb10">Injection time</div>
+        <div class="card mb16">
+          <div class="ig" style="margin-bottom:0;">
+            <label class="il">When do you want to inject each night?</label>
+            <input class="inp" type="time" value="22:30" id="inj-time" oninput="updateFastTime()">
+          </div>
+          <div class="row g8 mt12" style="background:var(--gt);border-radius:10px;padding:10px 12px;">
+            <i class="fa-solid fa-utensils" style="color:var(--g);font-size:13px;"></i>
+            <div class="body2 f13">Stop eating by <strong id="fast-time">21:00</strong> (90 min before)</div>
+          </div>
+        </div>
+
+        <!-- Toggles -->
+        <div class="lbl mb10">Reminder types</div>
+        <div class="card mb16" style="padding:4px 16px;">
+          <div class="tw">
+            <div>
+              <div class="h4 f14">Fasting reminder</div>
+              <div class="cap mt4">90 min before — "Start your fast now"</div>
+            </div>
+            <div class="tog on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="tw">
+            <div>
+              <div class="h4 f14">Injection reminder</div>
+              <div class="cap mt4">At injection time — "Time for your dose"</div>
+            </div>
+            <div class="tog on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="tw">
+            <div>
+              <div class="h4 f14">Morning check-in</div>
+              <div class="cap mt4">8 AM — "How did you sleep?"</div>
+            </div>
+            <div class="tog" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="tw">
+            <div>
+              <div class="h4 f14">Weekly progress reminder</div>
+              <div class="cap mt4">Every Sunday — complete your check-in</div>
+            </div>
+            <div class="tog on" onclick="this.classList.toggle('on')"></div>
+          </div>
+        </div>
+
+        <!-- Rest days -->
+        <div class="lbl mb10">Rest days (no injection)</div>
+        <div class="card mb16">
+          <div class="body2 f13 mb12">Your stack runs <strong>5 days on, 2 days off</strong>. Tap to toggle your rest days:</div>
+          <div class="row g8" style="flex-wrap:wrap;" id="day-picker">
+            <div class="day-btn" data-day="Mon">Mon</div>
+            <div class="day-btn" data-day="Tue">Tue</div>
+            <div class="day-btn" data-day="Wed">Wed</div>
+            <div class="day-btn" data-day="Thu">Thu</div>
+            <div class="day-btn" data-day="Fri">Fri</div>
+            <div class="day-btn active" data-day="Sat">Sat</div>
+            <div class="day-btn active" data-day="Sun">Sun</div>
+          </div>
+          <div class="row g6 mt12" style="background:var(--gt);border-radius:10px;padding:10px 12px;">
+            <i class="fa-solid fa-circle-info" style="color:var(--g);font-size:12px;"></i>
+            <div class="cap" style="color:var(--gd);">Rest days let receptors recover — skipping them reduces results over time.</div>
+          </div>
+        </div>
+
+        <!-- Preview notification -->
+        <div class="lbl mb10">Notification preview</div>
+        <div style="background:#F3F4F8;border-radius:14px;padding:12px;margin-bottom:16px;">
+          <div style="background:rgba(255,255,255,.95);border-radius:12px;padding:12px;display:flex;align-items:flex-start;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.08);">
+            <div style="width:36px;height:36px;background:linear-gradient(135deg,#1DC98A,#0D9060);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">🧬</div>
+            <div>
+              <div class="h4 f13">PeptidePal</div>
+              <div class="body2" style="font-size:12px;margin-top:2px;">💉 Time for your CJC-1295 + Ipamorelin dose. You last ate <span id="notif-ago">90+ min</span> ago — you're good to go!</div>
+            </div>
+            <div class="cap" style="flex-shrink:0;margin-left:auto;">now</div>
+          </div>
+        </div>
+
+        <div style="height:8px;"></div>
+      </div>
+      <div style="padding:12px 16px 24px;flex-shrink:0;">
+        <button class="btn btn-p" onclick="goTo('placeholder')">
+          Begin my cycle 🚀
+        </button>
+      </div>
+    </div>
+
+    <!-- HOME STUB (stage 3) -->
+    <!-- ══════════ HOME DASHBOARD ══════════ -->
+    <div class="screen" id="s-placeholder">
+      <!-- Green hero -->
+      <div class="home-hero">
+        <div class="sbar" style="background:transparent;padding:0 0 10px;">
+          <div class="di" style="background:rgba(0,0,0,.4);"></div>
+          <span class="stime" style="color:#fff;">9:41</span>
+          <div class="sicons">
+            <i class="fa-solid fa-signal" style="color:rgba(255,255,255,.8);font-size:11px;"></i>
+            <i class="fa-solid fa-battery-three-quarters" style="color:rgba(255,255,255,.8);font-size:11px;"></i>
+          </div>
+        </div>
+        <div style="font-size:14px;color:rgba(255,255,255,.85);margin-bottom:4px;">Good evening, Alex 👋</div>
+        <div style="font-size:24px;font-weight:800;color:#fff;margin-bottom:8px;letter-spacing:-.3px;">Day 12 of 56</div>
+        <div class="row g8">
+          <span style="background:rgba(255,255,255,.2);color:#fff;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:500;">💪 Muscle &amp; strength</span>
+          <span style="background:rgba(255,255,255,.2);color:#fff;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:500;" id="streak-badge"><i class="fa-solid fa-fire"></i> 12 day streak</span>
+        </div>
+      </div>
+
+      <div class="sbody">
+        <div class="home-overlap">
+
+          <!-- Cycle progress -->
+          <div class="card mb12">
+            <div class="row sb mb8">
+              <div class="h4">Cycle progress</div>
+              <span class="body2 f13">Day 12 of 56</span>
+            </div>
+            <div style="height:8px;background:var(--bg);border-radius:4px;overflow:hidden;margin-bottom:6px;">
+              <div style="height:100%;width:21%;border-radius:4px;background:linear-gradient(90deg,#1DC98A,#0D9060);"></div>
+            </div>
+            <div class="row sb">
+              <span class="cap">Started 12 days ago</span>
+              <span class="cap">44 days remaining</span>
+            </div>
+          </div>
+
+          <!-- Today's doses -->
+          <div class="card mb12">
+            <div class="row sb mb4">
+              <div class="h4">Tonight's doses</div>
+              <span id="dose-badge" style="background:#FEF3C7;color:#92400E;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;">2 pending</span>
+            </div>
+            <div style="font-size:12px;color:var(--amber);margin-bottom:12px;">
+              <i class="fa-regular fa-clock"></i> 10:30 PM &nbsp;·&nbsp; Fast from 9:00 PM
+            </div>
+            <div class="dose-row">
+              <div class="dose-chk" id="dc1" onclick="toggleDose('dc1')"><i class="fa-solid fa-check"></i></div>
+              <div style="flex:1;">
+                <div class="h4 f14">CJC-1295 (No DAC)</div>
+                <div class="cap mt2">200 mcg · Belly</div>
+              </div>
+              <button onclick="goTo('log')" style="padding:7px 12px;border:1.5px solid var(--border);border-radius:8px;background:none;font-family:inherit;font-size:12px;font-weight:500;color:var(--t2);cursor:pointer;">Log</button>
+            </div>
+            <div class="dose-row">
+              <div class="dose-chk" id="dc2" onclick="toggleDose('dc2')"><i class="fa-solid fa-check"></i></div>
+              <div style="flex:1;">
+                <div class="h4 f14">Ipamorelin</div>
+                <div class="cap mt2">200 mcg · Belly</div>
+              </div>
+              <button onclick="goTo('log')" style="padding:7px 12px;border:1.5px solid var(--border);border-radius:8px;background:none;font-family:inherit;font-size:12px;font-weight:500;color:var(--t2);cursor:pointer;">Log</button>
+            </div>
+          </div>
+
+          <!-- Stats -->
+          <div class="row g12 mb12">
+            <div class="stat-card"><div class="stat-v">85%</div><div class="stat-l">Adherence</div></div>
+            <div class="stat-card"><div class="stat-v">7.8h</div><div class="stat-l">Avg sleep</div></div>
+            <div class="stat-card"><div class="stat-v tg">12 🔥</div><div class="stat-l">Streak</div></div>
+          </div>
+
+          <!-- Quick actions -->
+          <div class="lbl mb10">Quick actions</div>
+          <div class="row g8 mb16">
+            <button class="qa-btn" onclick="goTo('log')">
+              <div class="qa-ic" style="background:#ECFDF5;"><i class="fa-solid fa-syringe" style="color:var(--g);font-size:16px;"></i></div>
+              <span class="qa-lbl">Log dose</span>
+            </button>
+            <button class="qa-btn" onclick="goTo('advisor')">
+              <div class="qa-ic" style="background:#EEF2FF;"><i class="fa-solid fa-robot" style="color:#4F46E5;font-size:16px;"></i></div>
+              <span class="qa-lbl">Ask AI</span>
+            </button>
+            <button class="qa-btn" onclick="goTo('checkin')">
+              <div class="qa-ic" style="background:#FEF3C7;"><i class="fa-solid fa-star" style="color:var(--amber);font-size:16px;"></i></div>
+              <span class="qa-lbl">Check-in</span>
+            </button>
+            <button class="qa-btn" onclick="goTo('bloodwork')">
+              <div class="qa-ic" style="background:#FEF2F2;"><i class="fa-solid fa-droplet" style="color:var(--red);font-size:16px;"></i></div>
+              <span class="qa-lbl">Blood work</span>
+            </button>
+          </div>
+
+          <!-- AI tip -->
+          <div class="card mb16" style="background:var(--gt);border:1px solid #A7F3D0;">
+            <div class="row g8 mb6">
+              <i class="fa-solid fa-lightbulb" style="color:var(--g);font-size:15px;"></i>
+              <div class="h4 f14">Today's tip</div>
+            </div>
+            <div class="body2 f13">GH is primarily released during deep slow-wave sleep. Keep your bedroom at 18–19°C tonight to improve sleep quality and amplify your stack's effect.</div>
+          </div>
+
+          <!-- Off-day notice (hidden by default) -->
+          <div class="card mb16" id="off-day-card" style="display:none;background:#FFF7ED;border:1px solid #FED7AA;">
+            <div class="row g8 mb4"><i class="fa-solid fa-moon" style="color:#EA580C;"></i><div class="h4 f14">Rest day</div></div>
+            <div class="body2 f13">No injection today. Use this time to get 8+ hours of sleep and keep protein intake high.</div>
+          </div>
+
+          <div style="height:8px;"></div>
+        </div>
+      </div>
+
+      <!-- Toast notification -->
+      <div class="toast" id="home-toast">✓ Dose logged!</div>
+
+      <div class="bnav">
+        <button class="bni active" onclick="goTo('placeholder')"><i class="fa-solid fa-house"></i><span>Home</span></button>
+        <button class="bni" onclick="goTo('library')"><i class="fa-solid fa-book-open"></i><span>Library</span></button>
+        <button class="bni" onclick="goTo('advisor')"><i class="fa-solid fa-wand-magic-sparkles"></i><span>AI</span><div class="ndot"></div></button>
+        <button class="bni" onclick="goTo('progress')"><i class="fa-solid fa-chart-line"></i><span>Progress</span></button>
+        <button class="bni" onclick="goTo('settings')"><i class="fa-solid fa-user"></i><span>Profile</span></button>
+      </div>
+    </div>
+
+    <!-- ══════════ LOG INJECTION ══════════ -->
+    <div class="screen" id="s-log">
+      <div class="sbar"><div class="di"></div><span class="stime">9:41</span>
+        <div class="sicons"><i class="fa-solid fa-signal si"></i><i class="fa-solid fa-battery-three-quarters si"></i></div>
+      </div>
+      <div class="nhd">
+        <button class="back-btn" onclick="goTo('placeholder')"><i class="fa-solid fa-chevron-left"></i></button>
+        <span class="nt">Log injection</span>
+        <span class="cap" style="margin-left:auto;">Day 12</span>
+      </div>
+      <div class="sbody p16">
+        <div class="lbl mb10">Confirm doses</div>
+        <div class="card mb16">
+          <div class="dose-row">
+            <div class="dose-chk done" id="ldc1" onclick="this.classList.toggle('done')"><i class="fa-solid fa-check"></i></div>
+            <div style="flex:1;"><div class="h4 f14">CJC-1295 (No DAC)</div><div class="cap mt2">200 mcg</div></div>
+          </div>
+          <div class="dose-row">
+            <div class="dose-chk done" id="ldc2" onclick="this.classList.toggle('done')"><i class="fa-solid fa-check"></i></div>
+            <div style="flex:1;"><div class="h4 f14">Ipamorelin</div><div class="cap mt2">200 mcg</div></div>
+          </div>
+        </div>
+
+        <div class="lbl mb10">Injection site</div>
+        <div class="site-grid mb16">
+          <div class="site-btn sel" onclick="selSite(this)"><span class="site-em">🫃</span>Belly left</div>
+          <div class="site-btn" onclick="selSite(this)"><span class="site-em">🫃</span>Belly centre</div>
+          <div class="site-btn" onclick="selSite(this)"><span class="site-em">🫃</span>Belly right</div>
+          <div class="site-btn" onclick="selSite(this)"><span class="site-em">🦵</span>Left thigh</div>
+          <div class="site-btn" onclick="selSite(this)"><span class="site-em">🦵</span>Right thigh</div>
+          <div class="site-btn" onclick="selSite(this)"><span class="site-em">🍑</span>Glute</div>
+        </div>
+
+        <div class="lbl mb10">How do you feel right now?</div>
+        <div class="row g8 mb16" style="flex-wrap:wrap;">
+          <div class="mood-tag" onclick="this.classList.toggle('sel')">😴 Tired</div>
+          <div class="mood-tag" onclick="this.classList.toggle('sel')">⚡ Energised</div>
+          <div class="mood-tag" onclick="this.classList.toggle('sel')">😌 Normal</div>
+          <div class="mood-tag" onclick="this.classList.toggle('sel')">💪 Strong</div>
+          <div class="mood-tag" onclick="this.classList.toggle('sel')">🤢 Nauseous</div>
+        </div>
+
+        <div class="lbl mb10">Notes (optional)</div>
+        <textarea class="inp mb16" rows="3" placeholder="e.g. slight hunger surge 20 min after, slept really well last night…" style="resize:none;"></textarea>
+
+        <div class="lbl mb10">Fasting window</div>
+        <div class="card mb8" style="background:var(--gt);border:1px solid #A7F3D0;">
+          <div class="row g8">
+            <i class="fa-solid fa-circle-check" style="color:var(--g);"></i>
+            <div class="body2 f13">Last ate 2h 15m ago — fasting window met ✓</div>
+          </div>
+        </div>
+      </div>
+      <div style="padding:12px 16px 24px;flex-shrink:0;">
+        <button class="btn btn-p" onclick="confirmLog()">
+          <i class="fa-solid fa-check"></i> &nbsp;Confirm injection logged
+        </button>
+      </div>
+    </div>
+
+    <!-- ══════════ LIBRARY ══════════ -->
+    <div class="screen" id="s-library">
+      <div class="sbar"><div class="di"></div><span class="stime">9:41</span>
+        <div class="sicons"><i class="fa-solid fa-signal si"></i><i class="fa-solid fa-battery-three-quarters si"></i></div>
+      </div>
+      <div class="lib-hd">
+        <div class="h3 mb10">Compound Library</div>
+        <div class="search-wrap">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="lib-search" placeholder="Search 18 compounds…" oninput="renderLib()">
+        </div>
+        <div class="ftabs" id="lib-tabs">
+          <div class="ftab active" data-cat="all" onclick="setLibCat(this)">All</div>
+          <div class="ftab" data-cat="GH Secretagogue" onclick="setLibCat(this)">GH</div>
+          <div class="ftab" data-cat="Fat Loss" onclick="setLibCat(this)">Fat Loss</div>
+          <div class="ftab" data-cat="Muscle Growth" onclick="setLibCat(this)">Muscle</div>
+          <div class="ftab" data-cat="Healing" onclick="setLibCat(this)">Healing</div>
+          <div class="ftab" data-cat="Longevity" onclick="setLibCat(this)">Longevity</div>
+          <div class="ftab" data-cat="Cognitive" onclick="setLibCat(this)">Cognitive</div>
+          <div class="ftab" data-cat="Sexual Health" onclick="setLibCat(this)">Sexual</div>
+        </div>
+      </div>
+      <div class="sbody p16" id="lib-list" style="padding-top:12px;"></div>
+      <div class="bnav">
+        <button class="bni" onclick="goTo('placeholder')"><i class="fa-solid fa-house"></i><span>Home</span></button>
+        <button class="bni active" onclick="goTo('library')"><i class="fa-solid fa-book-open"></i><span>Library</span></button>
+        <button class="bni" onclick="goTo('advisor')"><i class="fa-solid fa-wand-magic-sparkles"></i><span>AI</span></button>
+        <button class="bni" onclick="goTo('progress')"><i class="fa-solid fa-chart-line"></i><span>Progress</span></button>
+        <button class="bni" onclick="goTo('settings')"><i class="fa-solid fa-user"></i><span>Profile</span></button>
+      </div>
+    </div>
+
+    <!-- ══════════ COMPOUND DETAIL ══════════ -->
+    <div class="screen" id="s-compound">
+      <div class="sbar"><div class="di"></div><span class="stime">9:41</span>
+        <div class="sicons"><i class="fa-solid fa-signal si"></i><i class="fa-solid fa-battery-three-quarters si"></i></div>
+      </div>
+      <div class="nhd">
+        <button class="back-btn" onclick="goTo('library')"><i class="fa-solid fa-chevron-left"></i></button>
+        <span class="nt" id="cd-name">CJC-1295</span>
+        <button onclick="goTo('library')" style="margin-left:auto;padding:6px 12px;border:1.5px solid var(--border);border-radius:8px;background:none;font-size:12px;color:var(--t2);cursor:pointer;font-family:inherit;">+ Stack</button>
+      </div>
+      <div class="dtabs" id="cd-tabs">
+        <button class="dtab active" onclick="showDTab(0)">Overview</button>
+        <button class="dtab" onclick="showDTab(1)">Dosing</button>
+        <button class="dtab" onclick="showDTab(2)">Guide</button>
+        <button class="dtab" onclick="showDTab(3)">Synergies</button>
+      </div>
+      <div class="sbody p16" id="cd-body"></div>
+    </div>
+
+    <!-- ══════════ AI ADVISOR ══════════ -->
+    <div class="screen" id="s-advisor">
+      <div class="sbar"><div class="di"></div><span class="stime">9:41</span>
+        <div class="sicons"><i class="fa-solid fa-signal si"></i><i class="fa-solid fa-battery-three-quarters si"></i></div>
+      </div>
+      <div class="adv-hd">
+        <div class="ai-av">🤖</div>
+        <div>
+          <div class="nt" style="font-size:15px;">PeptidePal AI</div>
+          <div style="font-size:11px;color:var(--g);font-weight:500;">● Online · Knows your stack</div>
+        </div>
+        <button onclick="clearAdvChat()" style="margin-left:auto;border:none;background:none;font-size:13px;color:var(--t3);cursor:pointer;font-family:inherit;">Clear</button>
+      </div>
+      <div class="chat-body" id="adv-msgs"></div>
+      <div class="qr-bar" id="adv-qr">
+        <button class="qr-chip" onclick="sendQR(this,'Why do I feel bloated after starting?')">Why am I bloated?</button>
+        <button class="qr-chip" onclick="sendQR(this,'Is it ok to inject before a workout?')">Inject pre-workout?</button>
+        <button class="qr-chip" onclick="sendQR(this,'Can I add BPC-157 to my current stack?')">Add BPC-157?</button>
+        <button class="qr-chip" onclick="sendQR(this,'What should I eat on injection days?')">Diet on dose days</button>
+      </div>
+      <div class="chat-bar">
+        <input class="chat-inp" id="adv-inp" type="text" placeholder="Ask anything about your protocol…" onkeydown="if(event.key==='Enter')sendAdvMsg()">
+        <button class="chat-send" onclick="sendAdvMsg()"><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
+      <div class="bnav">
+        <button class="bni" onclick="goTo('placeholder')"><i class="fa-solid fa-house"></i><span>Home</span></button>
+        <button class="bni" onclick="goTo('library')"><i class="fa-solid fa-book-open"></i><span>Library</span></button>
+        <button class="bni active" onclick="goTo('advisor')"><i class="fa-solid fa-wand-magic-sparkles"></i><span>AI</span></button>
+        <button class="bni" onclick="goTo('progress')"><i class="fa-solid fa-chart-line"></i><span>Progress</span></button>
+        <button class="bni" onclick="goTo('settings')"><i class="fa-solid fa-user"></i><span>Profile</span></button>
+      </div>
+    </div>
+
+    <!-- ══════════ PROGRESS ══════════ -->
+    <div class="screen" id="s-progress">
+      <div class="sbar"><div class="di"></div><span class="stime">9:41</span>
+        <div class="sicons"><i class="fa-solid fa-signal si"></i><i class="fa-solid fa-battery-three-quarters si"></i></div>
+      </div>
+      <div class="nhd">
+        <span class="nt">My progress</span>
+        <button onclick="goTo('checkin')" style="margin-left:auto;padding:8px 14px;background:var(--gt);color:var(--gd);border:none;border-radius:10px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;"><i class="fa-regular fa-star"></i> Check-in</button>
+      </div>
+      <div class="sbody p16">
+        <div class="lbl mb10">Cycle 1 · Week 2 overview</div>
+        <div class="row g12 mb16">
+          <div class="stat-card">
+            <div class="stat-v tg">85%</div>
+            <div class="stat-l">Adherence</div>
+            <div class="stat-trend" style="color:var(--g);"><i class="fa-solid fa-arrow-up"></i> +12% this week</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-v">12</div>
+            <div class="stat-l">Days logged</div>
+            <div class="stat-trend" style="color:var(--t3);">of 56 total</div>
+          </div>
+        </div>
+
+        <!-- Weekly dose log chart -->
+        <div class="card mb16">
+          <div class="row sb mb12"><div class="h4">This week</div><span class="cap">Doses logged</span></div>
+          <div class="bar-chart" id="prog-chart"></div>
+          <div class="row g6 mt6" id="prog-labels" style="justify-content:space-around;"></div>
+        </div>
+
+        <!-- Weekly scores -->
+        <div class="card mb16">
+          <div class="row sb mb12"><div class="h4">Weekly scores</div><span class="cap">Avg vs baseline</span></div>
+          <div class="slider-row">
+            <div class="slider-hd"><span class="body2 f13">😴 Sleep quality</span><span class="fw6 f13 tg">4.2 / 5</span></div>
+            <input type="range" min="1" max="5" step=".1" value="4.2" disabled>
+          </div>
+          <div class="slider-row">
+            <div class="slider-hd"><span class="body2 f13">⚡ Energy levels</span><span class="fw6 f13 tg">3.8 / 5</span></div>
+            <input type="range" min="1" max="5" step=".1" value="3.8" disabled>
+          </div>
+          <div class="slider-row">
+            <div class="slider-hd"><span class="body2 f13">🏋️ Recovery</span><span class="fw6 f13 tg">4.0 / 5</span></div>
+            <input type="range" min="1" max="5" step=".1" value="4.0" disabled>
+          </div>
+          <div class="slider-row" style="margin-bottom:0;">
+            <div class="slider-hd"><span class="body2 f13">💪 Strength</span><span class="fw6 f13" style="color:var(--amber);">3.5 / 5</span></div>
+            <input type="range" min="1" max="5" step=".1" value="3.5" disabled>
+          </div>
+        </div>
+
+        <!-- Body metrics -->
+        <div class="card mb16">
+          <div class="row sb mb12"><div class="h4">Body metrics</div><button onclick="goTo('checkin')" style="font-size:12px;color:var(--g);font-weight:600;border:none;background:none;cursor:pointer;font-family:inherit;">Update</button></div>
+          <div class="row sb mb8"><span class="body2 f13">Weight</span><span class="h4 f14">82.4 kg <span style="color:var(--g);font-size:11px;">▲ +0.4kg</span></span></div>
+          <div class="row sb mb8"><span class="body2 f13">Body fat %</span><span class="h4 f14">18.2% <span style="color:var(--g);font-size:11px;">▼ -0.3%</span></span></div>
+          <div class="row sb"><span class="body2 f13">Last updated</span><span class="cap">3 days ago</span></div>
+        </div>
+
+        <!-- AI insight -->
+        <div class="card mb16" style="background:var(--gt);border:1px solid #A7F3D0;">
+          <div class="row g8 mb8"><i class="fa-solid fa-robot" style="color:var(--g);font-size:15px;"></i><div class="h4 f14">AI insight</div></div>
+          <div class="body2 f13">Your sleep score improved 28% in Week 2 — the most common first sign the stack is working. Energy and recovery typically follow in weeks 3–5. Adherence at 85% is strong. Keep going.</div>
+        </div>
+
+        <!-- Action buttons -->
+        <button class="btn btn-o mb8 f14" onclick="goTo('bloodwork')" style="border-radius:12px;">
+          <i class="fa-solid fa-droplet" style="color:var(--red);"></i> Blood work tracker
+        </button>
+        <button class="btn btn-o f14" onclick="goTo('checkin')" style="border-radius:12px;">
+          <i class="fa-regular fa-star" style="color:var(--amber);"></i> Complete this week's check-in
+        </button>
+        <div style="height:8px;"></div>
+      </div>
+      <div class="bnav">
+        <button class="bni" onclick="goTo('placeholder')"><i class="fa-solid fa-house"></i><span>Home</span></button>
+        <button class="bni" onclick="goTo('library')"><i class="fa-solid fa-book-open"></i><span>Library</span></button>
+        <button class="bni" onclick="goTo('advisor')"><i class="fa-solid fa-wand-magic-sparkles"></i><span>AI</span></button>
+        <button class="bni active" onclick="goTo('progress')"><i class="fa-solid fa-chart-line"></i><span>Progress</span></button>
+        <button class="bni" onclick="goTo('settings')"><i class="fa-solid fa-user"></i><span>Profile</span></button>
+      </div>
+    </div>
+
+    <!-- ══════════ WEEKLY CHECK-IN ══════════ -->
+    <div class="screen" id="s-checkin">
+      <div class="sbar"><div class="di"></div><span class="stime">9:41</span>
+        <div class="sicons"><i class="fa-solid fa-signal si"></i><i class="fa-solid fa-battery-three-quarters si"></i></div>
+      </div>
+      <div class="nhd">
+        <button class="back-btn" onclick="goTo('progress')"><i class="fa-solid fa-chevron-left"></i></button>
+        <span class="nt">Week 2 check-in</span>
+      </div>
+      <div class="sbody p16">
+        <div class="body2 mb20">Honest answers help your AI give better advice. Takes 60 seconds.</div>
+        <div class="card mb16">
+          <div class="slider-row">
+            <div class="slider-hd"><div class="h4 f14">😴 Sleep quality</div><div class="fw6 f14 tg" id="ci-s">4</div></div>
+            <input type="range" min="1" max="5" value="4" step="1" oninput="document.getElementById('ci-s').textContent=this.value">
+          </div>
+          <div class="slider-row">
+            <div class="slider-hd"><div class="h4 f14">⚡ Energy levels</div><div class="fw6 f14 tg" id="ci-e">3</div></div>
+            <input type="range" min="1" max="5" value="3" step="1" oninput="document.getElementById('ci-e').textContent=this.value">
+          </div>
+          <div class="slider-row">
+            <div class="slider-hd"><div class="h4 f14">🏋️ Gym recovery</div><div class="fw6 f14 tg" id="ci-r">4</div></div>
+            <input type="range" min="1" max="5" value="4" step="1" oninput="document.getElementById('ci-r').textContent=this.value">
+          </div>
+          <div class="slider-row" style="margin-bottom:0;">
+            <div class="slider-hd"><div class="h4 f14">💪 Strength gains</div><div class="fw6 f14 tg" id="ci-g">3</div></div>
+            <input type="range" min="1" max="5" value="3" step="1" oninput="document.getElementById('ci-g').textContent=this.value">
+          </div>
+        </div>
+        <div class="lbl mb10">Body metrics</div>
+        <div class="card mb16">
+          <div class="irow">
+            <div class="ig"><label class="il">Weight (kg)</label><input class="inp" type="number" placeholder="82.0"></div>
+            <div class="ig"><label class="il">Body fat %</label><input class="inp" type="number" placeholder="18.5"></div>
+          </div>
+        </div>
+        <div class="lbl mb10">Side effects this week?</div>
+        <div class="row g8 mb16" style="flex-wrap:wrap;">
+          <div class="mood-tag" onclick="this.classList.toggle('sel')">Water retention</div>
+          <div class="mood-tag" onclick="this.classList.toggle('sel')">Tingling</div>
+          <div class="mood-tag" onclick="this.classList.toggle('sel')">Hunger surge</div>
+          <div class="mood-tag" onclick="this.classList.toggle('sel')">Fatigue</div>
+          <div class="mood-tag sel" onclick="this.classList.toggle('sel')">None ✓</div>
+        </div>
+        <div class="lbl mb10">Any notes?</div>
+        <textarea class="inp mb16" rows="3" placeholder="e.g. deeper sleep from night 3, slight water retention in the first few days…" style="resize:none;"></textarea>
+      </div>
+      <div style="padding:12px 16px 24px;flex-shrink:0;">
+        <button class="btn btn-p" onclick="goTo('progress')"><i class="fa-solid fa-check"></i> Save check-in</button>
+      </div>
+    </div>
+
+    <!-- ══════════ BLOOD WORK ══════════ -->
+    <div class="screen" id="s-bloodwork">
+      <div class="sbar"><div class="di"></div><span class="stime">9:41</span>
+        <div class="sicons"><i class="fa-solid fa-signal si"></i><i class="fa-solid fa-battery-three-quarters si"></i></div>
+      </div>
+      <div class="nhd">
+        <button class="back-btn" onclick="goTo('progress')"><i class="fa-solid fa-chevron-left"></i></button>
+        <span class="nt">Blood work</span>
+        <span style="margin-left:auto;background:#EFF6FF;color:#1E40AF;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;">Pro feature</span>
+      </div>
+      <div class="sbody p16">
+        <div class="body2 mb16">Enter your latest results. Values outside range are flagged automatically.</div>
+        <div id="bw-list"></div>
+        <div class="card mt8" style="background:var(--gt);border:1px solid #A7F3D0;">
+          <div class="row g8 mb6"><i class="fa-solid fa-circle-info" style="color:var(--g);"></i><div class="h4 f14">When to test</div></div>
+          <div class="body2 f13">Baseline before starting → Week 4 mid-cycle → 4 weeks post-cycle. This gives the clearest picture of your stack's impact.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ SETTINGS / PROFILE ══════════ -->
+    <div class="screen" id="s-settings">
+      <div class="sbar"><div class="di"></div><span class="stime">9:41</span>
+        <div class="sicons"><i class="fa-solid fa-signal si"></i><i class="fa-solid fa-battery-three-quarters si"></i></div>
+      </div>
+      <div class="sbody">
+        <!-- Profile hero -->
+        <div style="background:linear-gradient(135deg,#1DC98A,#0A7A50);padding:52px 20px 32px;color:#fff;">
+          <div style="display:flex;gap:14px;align-items:center;">
+            <div style="width:64px;height:64px;background:rgba(255,255,255,.25);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:28px;">👤</div>
+            <div>
+              <div style="font-size:20px;font-weight:800;color:#fff;letter-spacing:-.3px;">Alex Johnson</div>
+              <div style="font-size:13px;color:rgba(255,255,255,.75);margin-top:2px;">alex@example.com</div>
+              <span style="background:rgba(255,255,255,.2);color:#fff;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;display:inline-flex;margin-top:6px;">Free plan</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active cycle card -->
+        <div style="margin:-20px 16px 0;margin-bottom:16px;">
+          <div class="card">
+            <div class="row sb mb8"><div class="h4">Active cycle</div><span style="background:var(--gt);color:var(--gd);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;">Day 12 / 56</span></div>
+            <div class="body2 f13 mb8">Muscle &amp; strength · CJC-1295 + Ipamorelin</div>
+            <div style="height:6px;background:var(--bg);border-radius:3px;overflow:hidden;">
+              <div style="height:100%;width:21%;background:linear-gradient(90deg,#1DC98A,#0D9060);border-radius:3px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p16" style="padding-top:0;">
+          <div class="lbl mb10">Account</div>
+          <div class="card mb16" style="padding:4px 16px;">
+            <div class="set-item"><div class="set-ic" style="background:#EEF2FF;"><i class="fa-solid fa-user" style="color:var(--blue);"></i></div><div style="flex:1;"><div class="h4 f14">Edit profile</div></div><i class="fa-solid fa-chevron-right" style="color:var(--t3);font-size:13px;"></i></div>
+            <div class="set-item" onclick="goTo('pricing')"><div class="set-ic" style="background:var(--gt);"><i class="fa-solid fa-star" style="color:var(--g);"></i></div><div style="flex:1;"><div class="h4 f14">Subscription</div><div class="cap mt2">Free plan · Upgrade to unlock more</div></div><i class="fa-solid fa-chevron-right" style="color:var(--t3);font-size:13px;"></i></div>
+            <div class="set-item"><div class="set-ic" style="background:#FFF7ED;"><i class="fa-solid fa-bell" style="color:var(--amber);"></i></div><div style="flex:1;"><div class="h4 f14">Notifications</div><div class="cap mt2">10:30 PM · Injection reminder on</div></div><i class="fa-solid fa-chevron-right" style="color:var(--t3);font-size:13px;"></i></div>
+          </div>
+
+          <div class="lbl mb10">Preferences</div>
+          <div class="card mb16" style="padding:4px 16px;">
+            <div class="tw" style="padding:13px 0;">
+              <div><div class="h4 f14">Weight units</div></div>
+              <div class="seg" style="width:100px;">
+                <button class="seg-btn active" style="font-size:12px;padding:6px;">kg</button>
+                <button class="seg-btn" style="font-size:12px;padding:6px;" onclick="this.previousElementSibling.classList.remove('active');this.classList.add('active');">lbs</button>
+              </div>
+            </div>
+            <div class="tw" style="padding:13px 0;border:none;">
+              <div><div class="h4 f14">Dark mode</div></div>
+              <div class="tog" onclick="this.classList.toggle('on')"></div>
+            </div>
+          </div>
+
+          <div class="lbl mb10">Support</div>
+          <div class="card mb16" style="padding:4px 16px;">
+            <div class="set-item"><div class="set-ic" style="background:var(--bg);"><i class="fa-solid fa-shield" style="color:var(--t2);"></i></div><div style="flex:1;"><div class="h4 f14">Privacy policy</div></div><i class="fa-solid fa-chevron-right" style="color:var(--t3);font-size:13px;"></i></div>
+            <div class="set-item"><div class="set-ic" style="background:var(--bg);"><i class="fa-solid fa-file-lines" style="color:var(--t2);"></i></div><div style="flex:1;"><div class="h4 f14">Terms of service</div></div><i class="fa-solid fa-chevron-right" style="color:var(--t3);font-size:13px;"></i></div>
+            <div class="set-item" style="border:none;"><div class="set-ic" style="background:var(--bg);"><i class="fa-solid fa-circle-info" style="color:var(--t2);"></i></div><div style="flex:1;"><div class="h4 f14">PeptidePal v1.0</div><div class="cap mt2">Stage 3 build</div></div></div>
+          </div>
+
+          <button class="btn" style="border-radius:12px;border:1.5px solid #FECACA;color:var(--red);background:none;font-size:14px;" onclick="goTo('splash')">
+            <i class="fa-solid fa-right-from-bracket"></i> Sign out
+          </button>
+          <div style="height:16px;"></div>
+        </div>
+      </div>
+      <div class="bnav">
+        <button class="bni" onclick="goTo('placeholder')"><i class="fa-solid fa-house"></i><span>Home</span></button>
+        <button class="bni" onclick="goTo('library')"><i class="fa-solid fa-book-open"></i><span>Library</span></button>
+        <button class="bni" onclick="goTo('advisor')"><i class="fa-solid fa-wand-magic-sparkles"></i><span>AI</span></button>
+        <button class="bni" onclick="goTo('progress')"><i class="fa-solid fa-chart-line"></i><span>Progress</span></button>
+        <button class="bni active" onclick="goTo('settings')"><i class="fa-solid fa-user"></i><span>Profile</span></button>
+      </div>
+    </div>
+
+    <!-- ══════════ PRICING ══════════ -->
+    <div class="screen" id="s-pricing">
+      <div class="sbar"><div class="di"></div><span class="stime">9:41</span>
+        <div class="sicons"><i class="fa-solid fa-signal si"></i><i class="fa-solid fa-battery-three-quarters si"></i></div>
+      </div>
+      <div class="nhd">
+        <button class="back-btn" onclick="goTo('settings')"><i class="fa-solid fa-chevron-left"></i></button>
+        <span class="nt">Choose your plan</span>
+      </div>
+      <div class="sbody p16">
+        <div class="body2 mb16">Upgrade to unlock unlimited AI, blood work tracking and more.</div>
+        <div id="plan-free" onclick="selPlan('free')" style="border:2px solid var(--border);border-radius:16px;padding:18px;margin-bottom:12px;background:var(--surf);cursor:pointer;">
+          <div class="row sb mb4"><span style="font-size:13px;font-weight:600;color:var(--t2);">Free</span><span style="background:var(--bg);color:var(--t2);padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600;">Current</span></div>
+          <div style="font-size:28px;font-weight:800;color:var(--text);margin-bottom:12px;">$0<span style="font-size:14px;color:var(--t2);font-weight:400;">/mo</span></div>
+          <div class="row g8 body2 f13 mb6"><i class="fa-solid fa-check tg"></i>3 library entries/day</div>
+          <div class="row g8 body2 f13 mb6"><i class="fa-solid fa-check tg"></i>AI advisor (5 queries/day)</div>
+          <div class="row g8 body2 f13"><i class="fa-solid fa-check tg"></i>Basic stack builder</div>
+        </div>
+        <div id="plan-core" onclick="selPlan('core')" style="border:2px solid var(--g);border-radius:16px;padding:18px;margin-bottom:12px;background:var(--surf);cursor:pointer;">
+          <div class="row sb mb4"><span style="font-size:13px;font-weight:600;color:var(--t2);">Core</span><span style="background:var(--gt);color:var(--gd);padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600;">Most popular</span></div>
+          <div style="font-size:28px;font-weight:800;color:var(--g);margin-bottom:12px;">$14.99<span style="font-size:14px;color:var(--t2);font-weight:400;">/mo</span></div>
+          <div class="row g8 body2 f13 mb6"><i class="fa-solid fa-check tg"></i>Full 31-compound library</div>
+          <div class="row g8 body2 f13 mb6"><i class="fa-solid fa-check tg"></i>Unlimited AI advisor</div>
+          <div class="row g8 body2 f13 mb6"><i class="fa-solid fa-check tg"></i>Cycle tracker + injection log</div>
+          <div class="row g8 body2 f13 mb6"><i class="fa-solid fa-check tg"></i>Dosage calculator</div>
+          <div class="row g8 body2 f13"><i class="fa-solid fa-check tg"></i>Progress dashboard</div>
+        </div>
+        <div id="plan-pro" onclick="selPlan('pro')" style="border:2px solid var(--border);border-radius:16px;padding:18px;margin-bottom:12px;background:var(--surf);cursor:pointer;">
+          <div class="row sb mb4"><span style="font-size:13px;font-weight:600;color:var(--t2);">Pro</span></div>
+          <div style="font-size:28px;font-weight:800;color:var(--text);margin-bottom:12px;">$29.99<span style="font-size:14px;color:var(--t2);font-weight:400;">/mo</span></div>
+          <div class="row g8 body2 f13 mb6"><i class="fa-solid fa-check tg"></i>Everything in Core</div>
+          <div class="row g8 body2 f13 mb6"><i class="fa-solid fa-check tg"></i>Blood work tracker</div>
+          <div class="row g8 body2 f13 mb6"><i class="fa-solid fa-check tg"></i>Weekly AI protocol review</div>
+          <div class="row g8 body2 f13 mb6"><i class="fa-solid fa-check tg"></i>Progress photos</div>
+          <div class="row g8 body2 f13"><i class="fa-solid fa-check tg"></i>Priority support</div>
+        </div>
+        <div id="plan-clinic" onclick="selPlan('clinic')" style="border:2px solid #374151;border-radius:16px;padding:18px;margin-bottom:16px;background:#1A1A2E;cursor:pointer;">
+          <div class="row sb mb4"><span style="font-size:13px;font-weight:600;color:#9CA3AF;">Clinic</span><span style="background:rgba(255,255,255,.1);color:#9CA3AF;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600;">White-label</span></div>
+          <div style="font-size:28px;font-weight:800;color:#fff;margin-bottom:12px;">$199<span style="font-size:14px;color:#6B7280;font-weight:400;">/mo</span></div>
+          <div class="row g8 f13 mb6" style="color:#9CA3AF;"><i class="fa-solid fa-check tg"></i>White-label for med spas</div>
+          <div class="row g8 f13 mb6" style="color:#9CA3AF;"><i class="fa-solid fa-check tg"></i>Patient management</div>
+          <div class="row g8 f13" style="color:#9CA3AF;"><i class="fa-solid fa-check tg"></i>Dedicated account manager</div>
+        </div>
+      </div>
+      <div style="padding:12px 16px 24px;flex-shrink:0;">
+        <button class="btn btn-p">Subscribe to Core — $14.99/mo</button>
+      </div>
+    </div>
+
+  </div><!-- /phone-screen -->
+</div><!-- /phone-frame -->
+
+
+<!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+<div class="sidebar">
+  <div style="font-size:14px;font-weight:800;color:var(--text);margin-bottom:2px;">PeptidePal</div>
+  <div style="font-size:11px;color:var(--t3);margin-bottom:12px;">Interactive prototype</div>
+  <div class="stage-badge"><i class="fa-solid fa-layer-group"></i> Stages 1–3 of 4</div>
+
+  <div class="sg-lbl">Onboarding</div>
+  <button class="sbb active" data-target="splash"><i class="fa-solid fa-star"></i> Splash screen</button>
+  <button class="sbb" data-target="onboarding"><i class="fa-solid fa-hand-wave"></i> Onboarding slides</button>
+  <button class="sbb" data-target="signup"><i class="fa-solid fa-user-plus"></i> Sign up</button>
+  <button class="sbb" data-target="disclaimer"><i class="fa-solid fa-shield-halved"></i> Safety disclaimer</button>
+
+  <div class="sg-lbl">Profile setup</div>
+  <button class="sbb" data-target="profile1"><i class="fa-solid fa-user"></i> Step 1 — Basics</button>
+  <button class="sbb" data-target="profile2"><i class="fa-solid fa-dumbbell"></i> Step 2 — Experience</button>
+  <button class="sbb" data-target="profile3"><i class="fa-solid fa-heart-pulse"></i> Step 3 — Health</button>
+
+  <div class="sg-lbl">Stack generation</div>
+  <button class="sbb" data-target="goals"><i class="fa-solid fa-bullseye"></i> Goal selection</button>
+  <button class="sbb" data-target="aiquestions"><i class="fa-solid fa-comments"></i> AI questions</button>
+  <button class="sbb" data-target="generating"><i class="fa-solid fa-spinner"></i> Generating…</button>
+  <button class="sbb" data-target="stack"><i class="fa-solid fa-flask"></i> Stack result</button>
+
+  <div class="sg-lbl">Cycle setup</div>
+  <button class="sbb" data-target="cyclesetup"><i class="fa-solid fa-syringe"></i> Reconstitution guide</button>
+  <button class="sbb" data-target="reminders"><i class="fa-solid fa-bell"></i> Set reminders</button>
+
+  <div class="sg-lbl">Main app</div>
+  <button class="sbb" data-target="placeholder"><i class="fa-solid fa-house"></i> Home dashboard</button>
+  <button class="sbb" data-target="log"><i class="fa-solid fa-syringe"></i> Log injection</button>
+  <button class="sbb" data-target="library"><i class="fa-solid fa-book-open"></i> Compound library</button>
+  <button class="sbb" data-target="compound"><i class="fa-solid fa-vial"></i> Compound detail</button>
+  <button class="sbb" data-target="advisor"><i class="fa-solid fa-robot"></i> AI advisor</button>
+
+  <div class="sg-lbl">Tracking</div>
+  <button class="sbb" data-target="progress"><i class="fa-solid fa-chart-line"></i> Progress</button>
+  <button class="sbb" data-target="checkin"><i class="fa-regular fa-star"></i> Weekly check-in</button>
+  <button class="sbb" data-target="bloodwork"><i class="fa-solid fa-droplet"></i> Blood work</button>
+
+  <div class="sg-lbl">Account</div>
+  <button class="sbb" data-target="settings"><i class="fa-solid fa-user"></i> Profile / settings</button>
+  <button class="sbb" data-target="pricing"><i class="fa-solid fa-tag"></i> Pricing</button>
+
+  <div class="info-box">
+    <p><strong>Click any screen</strong> above to jump to it. Stage 3 adds the main app: home, log, library, AI chat and progress.</p>
+  </div>
+</div>
+
+
+<script>
+// ══════════════════════════════════════════════════════
+//  COMPOUND DATA
+// ══════════════════════════════════════════════════════
+var COMPOUNDS = [
+  {id:'cjc', name:'CJC-1295 (No DAC)', cat:'GH Secretagogue', color:'#0891B2', catBg:'#ECFEFF', catTxt:'#155E75',
+   dose:'100–300 mcg', doseDefault:200, timing:'Before bed, fasted', freq:'2x daily · 5 on / 2 off', weeks:'8 on / 8 off',
+   mech:'GHRH analog — triggers pulsatile GH release from the pituitary. With Ipamorelin produces a 2–3× larger GH pulse than either alone.',
+   sides:['Water retention (wks 1–2)','Mild tingling / numbness','Hunger surge 15–20 min post-dose'],
+   synergy:['Ipamorelin','Tesamorelin','IGF-1 LR3'], avoid:['Other GHRH analogs (receptor saturation)'],
+   guide:'CJC-1295 (No DAC) triggers natural pulsatile GH release from the pituitary, mimicking your body\'s own rhythm. WHY NO DAC: The DAC version creates a 7-day GH bleed. No-DAC preserves the natural pulse. IPAMORELIN SYNERGY: Together they produce a 2–3× larger GH pulse — CJC hits GHRH receptors, Ipamorelin hits ghrelin receptors. FASTING: Do not eat within 60–90 min of injection. Insulin blunts GH release completely.'},
+  {id:'ipa', name:'Ipamorelin', cat:'GH Secretagogue', color:'#0891B2', catBg:'#ECFEFF', catTxt:'#155E75',
+   dose:'100–300 mcg', doseDefault:200, timing:'Before bed / post-workout, fasted', freq:'1–3x daily · 5 on / 2 off', weeks:'8 on / 8 off',
+   mech:'Selective GHRP — cleanest GH release available. Does NOT raise cortisol or prolactin, unlike GHRP-2/6.',
+   sides:['Mild hunger surge 15–20 min post-dose','Slight head rush (brief)'],
+   synergy:['CJC-1295 (No DAC)','AOD-9604','Tesamorelin'], avoid:['No major contraindications at standard doses'],
+   guide:'Ipamorelin is the safest and most selective GHRP. It binds ghrelin receptors (GHS-R1a) selectively. The cortisol / prolactin sparing is its key advantage over GHRP-2 and GHRP-6. The brief hunger signal 15–20 min post-injection confirms it is working. Best entry point for anyone new to peptides.'},
+  {id:'ser', name:'Sermorelin', cat:'GH Secretagogue', color:'#0891B2', catBg:'#ECFEFF', catTxt:'#155E75',
+   dose:'200–500 mcg', doseDefault:300, timing:'Before bed, fasted', freq:'Daily · 5 on / 2 off', weeks:'12 on / 4 off',
+   mech:'GHRH 1-29 analog — gentlest GH stimulator. Most widely prescribed by anti-ageing physicians in the US.',
+   sides:['Flushing','Headache (mild)','Dizziness'],
+   synergy:['Ipamorelin'], avoid:['Other GHRH analogs'],
+   guide:'Sermorelin is the most prescribed GH peptide by anti-ageing doctors — gentle, safe, and available by prescription through US compounding pharmacies. It allows 12-week cycles versus 8-week cycles for stronger peptides. Ideal for adults 40+ with age-related GH decline.'},
+  {id:'ghrp2', name:'GHRP-2', cat:'GH Secretagogue', color:'#0891B2', catBg:'#ECFEFF', catTxt:'#155E75',
+   dose:'100–300 mcg', doseDefault:150, timing:'3x daily fasted', freq:'3x daily · 5 on / 2 off', weeks:'8 on / 8 off',
+   mech:'Potent first-gen GHRP — strong GH output but raises cortisol 30–50% and prolactin. Intermediate / advanced only.',
+   sides:['Strong hunger','Cortisol spike 30–50%','Prolactin elevation','Water retention'],
+   synergy:['CJC-1295 (No DAC)'], avoid:['Avoid if fat loss is the goal (cortisol drives abdominal fat)'],
+   guide:'GHRP-2 produces a larger GH pulse than Ipamorelin at the cost of cortisol and prolactin elevation. Best suited for intermediate to advanced users in a bulking phase wanting maximum GH output. Keep doses at or below 200 mcg and monitor prolactin via blood work.'},
+  {id:'tes', name:'Tesamorelin', cat:'Fat Loss', color:'#EA580C', catBg:'#FFF7ED', catTxt:'#9A3412',
+   dose:'1,000–2,000 mcg', doseDefault:1000, timing:'AM or PM, fasted', freq:'Daily · 5 on / 2 off', weeks:'8 on / 8 off',
+   mech:'Only FDA-approved GHRH peptide. RCTs show 15–20% visceral fat reduction over 26 weeks vs placebo.',
+   sides:['Joint pain','Water retention','Blood glucose elevation'],
+   synergy:['CJC-1295 (No DAC)','AOD-9604'], avoid:['Monitor glucose if insulin resistant'],
+   guide:'Tesamorelin is the most clinically validated peptide for visceral fat. FDA-approved for HIV-related lipodystrophy but widely used off-label. RCTs show 15–20% visceral fat reduction over 26 weeks. Can raise fasting blood glucose — monitor if pre-diabetic.'},
+  {id:'aod', name:'AOD-9604', cat:'Fat Loss', color:'#EA580C', catBg:'#FFF7ED', catTxt:'#9A3412',
+   dose:'250–600 mcg', doseDefault:300, timing:'Morning, fasted', freq:'Daily · 5 on / 2 off', weeks:'8 on / 8 off',
+   mech:'HGH fragment 176–191 — pure lipolysis without affecting blood glucose or IGF-1 levels.',
+   sides:['Very well tolerated','Mild injection site irritation'],
+   synergy:['Ipamorelin','Tesamorelin'], avoid:['No major contraindications'],
+   guide:'AOD-9604 is the fat-burning fragment of HGH with no IGF-1 or glucose effects. Received GRAS status from the FDA. Best used with fasted morning cardio — inject, wait 45–60 min, then train. Pure lipolysis.'},
+  {id:'tirz', name:'Tirzepatide', cat:'Fat Loss', color:'#EA580C', catBg:'#FFF7ED', catTxt:'#9A3412',
+   dose:'2.5–15 mg weekly', doseDefault:2500, timing:'Once weekly, same day', freq:'Weekly — titrate every 4 weeks', weeks:'16 on / 4 off',
+   mech:'Dual GLP-1+GIP agonist. SURMOUNT Phase 3: 20–22% avg body weight loss at 15 mg over 72 weeks.',
+   sides:['Nausea','Diarrhea','Vomiting','Fatigue (especially during titration)'],
+   synergy:['AOD-9604','Cagrilintide'], avoid:['Personal / family history of medullary thyroid carcinoma'],
+   guide:'Tirzepatide is the first dual GLP-1/GIP agonist. Titration: 2.5 → 5 → 7.5 → 10 → 12.5 → 15 mg (4 weeks minimum at each step, never rush). Significant lean mass loss without intervention — high protein (2.0–2.4g/kg) and resistance training 4x/week are essential.'},
+  {id:'igf', name:'IGF-1 LR3', cat:'Muscle Growth', color:'#7C3AED', catBg:'#F5F3FF', catTxt:'#4C1D95',
+   dose:'20–100 mcg', doseDefault:40, timing:'Post-workout within 30 min', freq:'Daily post-workout', weeks:'5 on / 4 off',
+   mech:'Long-acting IGF-1 — direct muscle protein synthesis, potential hyperplasia, nutrient partitioning.',
+   sides:['Hypoglycemia risk','Potential organ / jaw growth at chronic high doses'],
+   synergy:['CJC-1295 (No DAC)','Ipamorelin'], avoid:['Active cancer or cancer history'],
+   guide:'IGF-1 LR3 delivers the anabolic signal directly to muscle tissue, bypassing the GH→liver→IGF-1 pathway. HYPOGLYCEMIA: Always have fast-acting carbs within reach. Start at 20 mcg. Non-negotiable. CYCLE LIMITS: 4–6 weeks maximum. Receptors desensitise and unwanted tissue growth risk increases beyond this.'},
+  {id:'bpc', name:'BPC-157', cat:'Healing', color:'#16A34A', catBg:'#ECFDF5', catTxt:'#14532D',
+   dose:'250–500 mcg', doseDefault:250, timing:'Any time — near injury site', freq:'1–2x daily', weeks:'6 on / 4 off',
+   mech:'Body Protection Compound — angiogenesis, collagen synthesis, gut mucosal repair, nitric oxide modulation. 180+ PubMed studies.',
+   sides:['Generally very well tolerated','Rare: mild nausea or brief head rush'],
+   synergy:['TB-500','GHK-Cu'], avoid:['Active cancer (angiogenic properties)'],
+   guide:'BPC-157 works across virtually every body system. Stimulates angiogenesis, activates NO synthase, promotes collagen synthesis, protects gut mucosa. GUT-BRAIN: Modulates dopamine and serotonin via vagus nerve. ORAL EFFICACY: Unlike most peptides, BPC-157 works orally for gut conditions.'},
+  {id:'tb', name:'TB-500', cat:'Healing', color:'#16A34A', catBg:'#ECFDF5', catTxt:'#14532D',
+   dose:'2–5 mg', doseDefault:2, timing:'2x weekly, near injury', freq:'2x weekly', weeks:'6 on / 4 off',
+   mech:'Thymosin beta-4 analog — promotes systemic healing, flexibility, and tissue repair.',
+   sides:['Fatigue','Mild nausea initially'],
+   synergy:['BPC-157'], avoid:['Active cancer (promotes angiogenesis)'],
+   guide:'TB-500 promotes systemic healing and flexibility. Unlike BPC-157 which works locally, TB-500 is a systemic healer — great for injuries that are hard to inject near. Often cycled together with BPC-157 for comprehensive healing.'},
+  {id:'ghkcu', name:'GHK-Cu', cat:'Healing', color:'#16A34A', catBg:'#ECFDF5', catTxt:'#14532D',
+   dose:'1–2 mg', doseDefault:1, timing:'Daily', freq:'Daily', weeks:'8 on / 4 off',
+   mech:'Copper peptide — collagen synthesis, wound healing, anti-inflammatory, trending +1016%.',
+   sides:['Generally very well tolerated'],
+   synergy:['BPC-157','TB-500'], avoid:['No major contraindications'],
+   guide:'GHK-Cu is the most trending peptide in 2025. Stimulates collagen and elastin production, reduces inflammation, promotes wound healing. Growing evidence for hair growth and skin anti-ageing. Can be injected subcutaneously or applied topically.'},
+  {id:'epi', name:'Epithalon', cat:'Longevity', color:'#2563EB', catBg:'#EFF6FF', catTxt:'#1E3A8A',
+   dose:'5–10 mg', doseDefault:5, timing:'Before bed', freq:'Daily — 10-day course', weeks:'10-day course / 6-month break',
+   mech:'Telomerase activator — telomere lengthening, pineal gland regulation, anti-ageing.',
+   sides:['Generally very well tolerated'],
+   synergy:['MOTS-c'], avoid:['No major contraindications'],
+   guide:'Epithalon activates telomerase — the enzyme that maintains telomere length. Short 10-day courses every 6 months. Improves sleep quality (melatonin regulation), antioxidant activity, and shows anti-tumour properties in animal studies. One of the most studied longevity peptides.'},
+  {id:'mots', name:'MOTS-c', cat:'Longevity', color:'#2563EB', catBg:'#EFF6FF', catTxt:'#1E3A8A',
+   dose:'5–10 mg', doseDefault:5, timing:'Morning, fasted', freq:'3–5x weekly', weeks:'8 on / 4 off',
+   mech:'Mitochondria-encoded peptide — metabolic regulation, insulin sensitivity, NAD+ metabolism.',
+   sides:['Generally very well tolerated'],
+   synergy:['Epithalon','5-Amino-1MQ'], avoid:['No major contraindications'],
+   guide:'MOTS-c is produced in the mitochondria and regulates metabolism, insulin sensitivity and exercise response. Trending strongly as a performance AND longevity compound. Improves glucose regulation, reduces obesity in animal models, and activates AMPK.'},
+  {id:'ss31', name:'SS-31', cat:'Longevity', color:'#2563EB', catBg:'#EFF6FF', catTxt:'#1E3A8A',
+   dose:'5–10 mg', doseDefault:5, timing:'Morning', freq:'Daily or 3–5x weekly', weeks:'8 on / 4 off',
+   mech:'Mitochondria-targeted antioxidant — cardioprotective, improves energy production.',
+   sides:['Generally very well tolerated'],
+   synergy:['MOTS-c'], avoid:['No major contraindications'],
+   guide:'SS-31 targets the inner mitochondrial membrane and reduces oxidative stress directly inside the mitochondria. Strong cardioprotective effects. Trending as a post-COVID fatigue intervention and general energy / anti-ageing compound.'},
+  {id:'semax', name:'Semax', cat:'Cognitive', color:'#4F46E5', catBg:'#EEF2FF', catTxt:'#312E81',
+   dose:'200–600 mcg', doseDefault:300, timing:'Morning, intranasal', freq:'Daily or 5 on / 2 off', weeks:'4 on / 2 off',
+   mech:'ACTH analog — BDNF upregulation, dopamine / serotonin modulation, neuroprotection.',
+   sides:['Mild anxiety at high doses','Overstimulation'],
+   synergy:['Selank'], avoid:['Exercise caution with anxiety disorders'],
+   guide:'Semax is one of the most potent cognitive-enhancing peptides available. It significantly upregulates BDNF (brain-derived neurotrophic factor), improving learning, memory and mood. Administered intranasally for direct CNS absorption. Common in nootropics community.'},
+  {id:'sel', name:'Selank', cat:'Cognitive', color:'#4F46E5', catBg:'#EEF2FF', catTxt:'#312E81',
+   dose:'250–500 mcg', doseDefault:300, timing:'Morning, intranasal', freq:'Daily or 5 on / 2 off', weeks:'4 on / 2 off',
+   mech:'Tuftsin analog — anxiolytic, GABA modulation, anti-anxiety without sedation.',
+   sides:['Very well tolerated','Mild sedation at high doses'],
+   synergy:['Semax'], avoid:['No major contraindications'],
+   guide:'Selank is the anxiolytic counterpart to Semax. Reduces anxiety through GABA modulation without sedation or dependence. Often combined with Semax (Semax in morning, Selank in afternoon). Popular for high-stress professionals.'},
+  {id:'pt141', name:'PT-141', cat:'Sexual Health', color:'#BE185D', catBg:'#FDF4FF', catTxt:'#701A75',
+   dose:'1–2 mg', doseDefault:1, timing:'1–2 hours before activity', freq:'As needed — max 3x weekly', weeks:'As needed',
+   mech:'Melanocortin agonist — central nervous system arousal, not vascular like PDE5 inhibitors.',
+   sides:['Nausea (dose-dependent)','Flushing','Spontaneous erections in males'],
+   synergy:['Oxytocin'], avoid:['Cardiovascular disease','Uncontrolled hypertension'],
+   guide:'PT-141 works centrally on the brain via melanocortin receptors — not on the vascular system like Viagra or Cialis. Effective for both males and females. Nausea is the main dose-limiting side effect — start at 1 mg. Allow 1–2 hours for onset.'},
+  {id:'oxy', name:'Oxytocin', cat:'Sexual Health', color:'#BE185D', catBg:'#FDF4FF', catTxt:'#701A75',
+   dose:'20–40 IU', doseDefault:20, timing:'20–30 min before activity, intranasal', freq:'As needed', weeks:'As needed',
+   mech:'Bonding hormone — intimacy, trust, arousal amplification, anxiety reduction.',
+   sides:['Generally very well tolerated at therapeutic doses'],
+   synergy:['PT-141'], avoid:['No major contraindications at intranasal doses'],
+   guide:'Oxytocin administered intranasally increases feelings of trust, bonding and intimacy. Reduces social anxiety. When paired with PT-141, the combination creates a powerful synergistic effect on sexual arousal and emotional connection.'}
+];
+
+var libCat = 'all';
+
+// ══════════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════════
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+  var t = document.getElementById('s-' + id);
+  if (t) t.classList.add('active');
+  document.querySelectorAll('.sbb[data-target]').forEach(function(b){
+    b.classList.toggle('active', b.dataset.target === id);
+  });
+  // screen init
+  if (id === 'aiquestions') initAIQ();
+  if (id === 'generating')  startGenerating();
+  if (id === 'cyclesetup')  calcDose();
+  if (id === 'reminders')   updateFastTime();
+  if (id === 'library')     renderLib();
+  if (id === 'advisor')     initAdvisor();
+  if (id === 'progress')    renderProgress();
+  if (id === 'bloodwork')   renderBW();
+}
+
+document.querySelectorAll('.sbb[data-target]').forEach(function(btn){
+  btn.addEventListener('click', function(){ goTo(this.dataset.target); });
+});
+
+// ══════════════════════════════════════════════════════
+//  SPLASH + ONBOARDING
+// ══════════════════════════════════════════════════════
+setTimeout(function(){
+  if (document.getElementById('s-splash').classList.contains('active')) goTo('onboarding');
+}, 2400);
+
+var obSlide = 0;
+function obNext(){
+  if (obSlide < 2){
+    document.getElementById('ob-' + obSlide).classList.remove('active');
+    obSlide++;
+    document.getElementById('ob-' + obSlide).classList.add('active');
+    ['d0','d1','d2'].forEach(function(id, i){
+      var d = document.getElementById(id);
+      d.className = 'sdot' + (i===obSlide?' active': i<obSlide?' done':'');
+    });
+    if (obSlide===2) document.getElementById('ob-btn').innerHTML = 'Create free account &nbsp;<i class="fa-solid fa-arrow-right"></i>';
+  } else { goTo('signup'); }
+}
+var discDone = false;
+function onDiscScroll(){
+  if (discDone) return;
+  var el = document.getElementById('disc-scroll');
+  if (el.scrollTop + el.clientHeight >= el.scrollHeight - 40) enableDisc();
+}
+function enableDisc(){
+  if (discDone) return; discDone = true;
+  var btn = document.getElementById('disc-btn');
+  var hint = document.getElementById('disc-hint');
+  btn.disabled = false; btn.style.opacity = '1';
+  if (hint) hint.style.display = 'none';
+}
+setTimeout(enableDisc, 4000);
+
+function togglePw(){
+  var inp = document.getElementById('pw-inp');
+  var icon = document.getElementById('pw-icon');
+  inp.type = inp.type==='password' ? 'text' : 'password';
+  icon.className = inp.type==='password' ? 'fa-regular fa-eye' : 'fa-regular fa-eye-slash';
+}
+function setSex(v){
+  ['m','f','o'].forEach(function(s){ document.getElementById('sx-'+s).className='seg-btn'+(s===v?' active':''); });
+}
+function setWU(u){
+  var kg=document.getElementById('wu-kg'), lb=document.getElementById('wu-lb');
+  kg.style.background = u==='kg'?'var(--g)':'transparent'; kg.style.color = u==='kg'?'#fff':'var(--t2)';
+  lb.style.background = u==='lb'?'var(--g)':'transparent'; lb.style.color = u==='lb'?'#fff':'var(--t2)';
+}
+function selExp(v){
+  ['beg','int','adv'].forEach(function(e){ document.getElementById('ec-'+e).className='exp-card'+(e===v?' sel':''); });
+  var btn = document.getElementById('exp-btn'); btn.disabled=false; btn.style.opacity='1';
+}
+
+// ══════════════════════════════════════════════════════
+//  GOAL SELECTION
+// ══════════════════════════════════════════════════════
+var selectedGoal = 'muscle';
+var goalLabels = {muscle:'Muscle & strength', fat:'Fat loss', long:'Longevity & anti-ageing', recov:'Recovery & repair', cog:'Cognitive performance', sex:'Sexual health'};
+document.querySelectorAll('.gc[data-goal]').forEach(function(card){
+  card.addEventListener('click', function(){
+    document.querySelectorAll('.gc').forEach(function(c){ c.classList.remove('sel'); });
+    this.classList.add('sel');
+    selectedGoal = this.dataset.goal;
+    var btn = document.getElementById('goal-btn');
+    btn.disabled=false; btn.style.opacity='1';
+  });
+});
+function onGoalContinue(){
+  var badge = document.getElementById('stack-goal-badge');
+  if (badge && selectedGoal) badge.textContent = goalLabels[selectedGoal] || 'Custom';
+  aiqStep = -1; aiqDone = false;
+  goTo('aiquestions');
+}
+
+// ══════════════════════════════════════════════════════
+//  AI QUESTIONS
+// ══════════════════════════════════════════════════════
+var aiqStep = -1, aiqDone = false;
+var aiqFlows = {
+  muscle:[{q:"Great choice 💪 Muscle and strength is one of the best-supported goals in peptide research. How many days a week do you currently train?",opts:["3 days","4 days","5+ days"]},{q:"And what's your monthly budget for peptides (including vials and supplies)?",opts:["Under £100","£100–200","£200+"]},{q:"Last one — how would you describe your current sleep quality?",opts:["Poor 😴","Average","Good","Great 🌟"]}],
+  fat:[{q:"Fat loss is one of the most clinically validated peptide goals 🔥 How long have you been working on body recomposition?",opts:["Just starting","3–6 months","Over a year"]},{q:"Do you currently use any GLP-1 medication?",opts:["Yes — Ozempic/Wegovy","Yes — other","No"]},{q:"What's your monthly budget for your protocol?",opts:["Under £100","£100–200","£200+"]}],
+  default:[{q:"Excellent goal! To build the right stack, a couple of quick questions. How would you rate your overall health right now?",opts:["Could be better","Average","Pretty good","Excellent"]},{q:"Any specific concerns you're hoping to address?",opts:["Sleep & recovery","Energy levels","Body composition","General wellbeing"]},{q:"What's your monthly budget for peptides?",opts:["Under £100","£100–200","£200+"]}]
+};
+function initAIQ(){
+  aiqStep = -1; aiqDone = false;
+  document.getElementById('aiq-messages').innerHTML = '';
+  document.getElementById('aiq-chips').innerHTML = '';
+  setTimeout(nextAIQ, 400);
+}
+function getFlow(){ return aiqFlows[selectedGoal] || aiqFlows.default; }
+function nextAIQ(){
+  aiqStep++;
+  var flow = getFlow();
+  var msgs = document.getElementById('aiq-messages');
+  if (aiqStep >= flow.length){
+    appendTyping(msgs);
+    setTimeout(function(){ removeTyping(msgs); appendAI(msgs,"Perfect — I have everything I need. Building your personalised stack now 🧬"); document.getElementById('aiq-chips').innerHTML=''; setTimeout(function(){ goTo('generating'); }, 1400); }, 1200);
+    return;
+  }
+  appendTyping(msgs);
+  setTimeout(function(){ removeTyping(msgs); appendAI(msgs, flow[aiqStep].q); showChips(flow[aiqStep].opts); }, 900);
+}
+function appendTyping(c){ var d=document.createElement('div'); d.className='ai-msg'; d.id='typing-ind'; d.innerHTML='<div class="ai-bbl" style="padding:12px 16px;"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>'; c.appendChild(d); scrollAIQ(); }
+function removeTyping(c){ var t=document.getElementById('typing-ind'); if(t)t.remove(); }
+function appendAI(c,text){ var d=document.createElement('div'); d.className='ai-msg'; d.innerHTML='<div class="ai-bbl">'+text+'</div><div class="msg-t">PeptidePal AI</div>'; c.appendChild(d); scrollAIQ(); }
+function appendUser(c,text){ var d=document.createElement('div'); d.className='user-msg'; d.innerHTML='<div class="user-bbl">'+text+'</div><div class="msg-t">You</div>'; c.appendChild(d); scrollAIQ(); }
+function scrollAIQ(){ var b=document.getElementById('aiq-body'); if(b) setTimeout(function(){ b.scrollTop=b.scrollHeight; }, 50); }
+function showChips(opts){
+  var c=document.getElementById('aiq-chips'); c.innerHTML='';
+  opts.forEach(function(opt){
+    var btn=document.createElement('button'); btn.className='aiq-chip'; btn.textContent=opt;
+    btn.addEventListener('click',function(){ if(aiqDone)return; document.getElementById('aiq-chips').innerHTML=''; appendUser(document.getElementById('aiq-messages'),opt); setTimeout(nextAIQ,300); });
+    c.appendChild(btn);
+  });
+}
+
+// ══════════════════════════════════════════════════════
+//  GENERATING
+// ══════════════════════════════════════════════════════
+var genTimer = null;
+var genMsgs = ['Analysing your profile…','Checking compound synergies…','Reviewing safety parameters…','Building your personalised stack…'];
+function startGenerating(){
+  var idx=0, el=document.getElementById('gen-msg');
+  if (el) el.textContent = genMsgs[0];
+  if (genTimer) clearInterval(genTimer);
+  genTimer = setInterval(function(){ idx++; if(idx<genMsgs.length && el) el.textContent=genMsgs[idx]; }, 900);
+  setTimeout(function(){ clearInterval(genTimer); goTo('stack'); }, 3600);
+}
+
+// ══════════════════════════════════════════════════════
+//  CYCLE SETUP
+// ══════════════════════════════════════════════════════
+function calcDose(){
+  var vial=parseFloat(document.getElementById('cs-vial').value)||5;
+  var bac=parseFloat(document.getElementById('cs-bac').value)||2;
+  var dose=parseFloat(document.getElementById('cs-dose').value)||200;
+  var conc=Math.round((vial*1000)/bac);
+  var units=Math.round((dose/conc)*100);
+  var r=document.getElementById('cs-result'), cc=document.getElementById('cs-conc');
+  if(r) r.textContent=units;
+  if(cc) cc.textContent=conc.toLocaleString()+' mcg/ml';
+}
+function updateFastTime(){
+  var val=document.getElementById('inj-time').value;
+  if (!val) return;
+  var parts=val.split(':'), h=parseInt(parts[0]), m=parseInt(parts[1]);
+  var tot=h*60+m-90; if(tot<0) tot+=1440;
+  var fh=Math.floor(tot/60)%24, fm=tot%60;
+  var str=(fh<10?'0':'')+fh+':'+(fm<10?'0':'')+fm;
+  var el=document.getElementById('fast-time'); if(el) el.textContent=str;
+}
+document.querySelectorAll('.day-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){ this.classList.toggle('active'); });
+});
+
+// ══════════════════════════════════════════════════════
+//  HOME DASHBOARD
+// ══════════════════════════════════════════════════════
+var dosesDone = {dc1:false, dc2:false};
+function toggleDose(id){
+  dosesDone[id] = !dosesDone[id];
+  var el = document.getElementById(id);
+  if (el) el.classList.toggle('done', dosesDone[id]);
+  var badge = document.getElementById('dose-badge');
+  var pending = Object.values(dosesDone).filter(function(v){ return !v; }).length;
+  if (badge){
+    if (pending === 0){
+      badge.textContent = 'All done ✓';
+      badge.style.background = 'var(--gt)';
+      badge.style.color = 'var(--gd)';
+      showToast('home-toast','✓ All doses logged for tonight!');
+    } else {
+      badge.textContent = pending + ' pending';
+      badge.style.background = '#FEF3C7';
+      badge.style.color = '#92400E';
+    }
+  }
+}
+function showToast(id, msg){
+  var t = document.getElementById(id);
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2500);
+}
+
+// ══════════════════════════════════════════════════════
+//  LOG INJECTION
+// ══════════════════════════════════════════════════════
+function selSite(el){
+  document.querySelectorAll('.site-btn').forEach(function(b){ b.classList.remove('sel'); });
+  el.classList.add('sel');
+}
+function confirmLog(){
+  dosesDone.dc1 = true; dosesDone.dc2 = true;
+  var dc1=document.getElementById('dc1'), dc2=document.getElementById('dc2');
+  if(dc1) dc1.classList.add('done');
+  if(dc2) dc2.classList.add('done');
+  var badge=document.getElementById('dose-badge');
+  if(badge){ badge.textContent='All done ✓'; badge.style.background='var(--gt)'; badge.style.color='var(--gd)'; }
+  showToast('home-toast','✓ Injection logged — well done!');
+  goTo('placeholder');
+}
+
+// ══════════════════════════════════════════════════════
+//  COMPOUND LIBRARY
+// ══════════════════════════════════════════════════════
+function setLibCat(el){
+  document.querySelectorAll('#lib-tabs .ftab').forEach(function(t){ t.classList.remove('active'); });
+  el.classList.add('active');
+  libCat = el.dataset.cat;
+  renderLib();
+}
+function renderLib(){
+  var search = (document.getElementById('lib-search')||{}).value || '';
+  search = search.toLowerCase().trim();
+  var list = document.getElementById('lib-list');
+  if (!list) return;
+  var filtered = COMPOUNDS.filter(function(c){
+    var catMatch = libCat==='all' || c.cat===libCat;
+    var srchMatch = !search || c.name.toLowerCase().includes(search) || c.cat.toLowerCase().includes(search);
+    return catMatch && srchMatch;
+  });
+  if (filtered.length === 0){
+    list.innerHTML = '<div class="lib-empty"><i class="fa-solid fa-magnifying-glass" style="font-size:28px;display:block;margin-bottom:10px;"></i>No compounds match your search</div>';
+    return;
+  }
+  // Group by category
+  var cats = [];
+  var grouped = {};
+  filtered.forEach(function(c){
+    if (!grouped[c.cat]){ grouped[c.cat]=[]; cats.push(c.cat); }
+    grouped[c.cat].push(c);
+  });
+  var html = '';
+  cats.forEach(function(cat){
+    html += '<div class="lbl mb8 mt12" style="margin-top:14px;">'+cat+'</div>';
+    html += '<div class="card" style="padding:0 16px;">';
+    grouped[cat].forEach(function(c){
+      html += '<div class="lib-row" onclick="showCompound(\''+c.id+'\')">';
+      html += '<div class="lib-dot" style="background:'+c.color+';"></div>';
+      html += '<div style="flex:1;"><div class="h4 f14">'+c.name+'</div>';
+      html += '<div class="cap mt2">'+c.dose+' · '+c.timing+'</div></div>';
+      html += '<i class="fa-solid fa-chevron-right lib-chevron"></i></div>';
+    });
+    html += '</div>';
+  });
+  list.innerHTML = html;
+}
+
+// ══════════════════════════════════════════════════════
+//  COMPOUND DETAIL
+// ══════════════════════════════════════════════════════
+var currentCompound = null;
+function showCompound(id){
+  currentCompound = COMPOUNDS.find(function(c){ return c.id===id; });
+  if (!currentCompound) return;
+  var nm = document.getElementById('cd-name');
+  if (nm) nm.textContent = currentCompound.name;
+  // reset tabs
+  document.querySelectorAll('.dtab').forEach(function(t,i){ t.classList.toggle('active',i===0); });
+  showDTab(0);
+  goTo('compound');
+}
+function showDTab(n){
+  document.querySelectorAll('.dtab').forEach(function(t,i){ t.classList.toggle('active',i===n); });
+  var c = currentCompound;
+  if (!c) return;
+  var body = document.getElementById('cd-body');
+  if (!body) return;
+  var html = '';
+  if (n===0){
+    html += '<div class="row g8 mb12">';
+    html += '<span style="background:'+c.catBg+';color:'+c.catTxt+';padding:5px 10px;border-radius:20px;font-size:12px;font-weight:500;">'+c.cat+'</span>';
+    html += '</div>';
+    html += '<div class="card mb12"><div class="lbl mb8">Mechanism</div><div class="body2">'+c.mech+'</div></div>';
+    html += '<div class="card mb12"><div class="lbl mb8">Side effects</div>';
+    c.sides.forEach(function(s){ html += '<div class="side-item"><i class="fa-solid fa-circle-exclamation" style="color:var(--amber);font-size:13px;margin-top:1px;"></i><div class="body2 f13">'+s+'</div></div>'; });
+    html += '</div>';
+    html += '<div class="card mb12"><div class="lbl mb8">Timing &amp; frequency</div>';
+    html += '<div class="row sb mb6"><span class="body2 f13">Timing</span><span class="fw6 f13">'+c.timing+'</span></div>';
+    html += '<div class="row sb"><span class="body2 f13">Frequency</span><span class="fw6 f13">'+c.freq+'</span></div></div>';
+  } else if (n===1){
+    html += '<div class="card mb12">';
+    html += '<div class="row sb pb12 mb12" style="border-bottom:1px solid var(--border);">';
+    html += '<div><div class="lbl mb4">Dose range</div><div class="h3">'+c.dose+'</div></div>';
+    html += '<div style="text-align:right;"><div class="lbl mb4">Recommended</div><div class="h3 tg">'+c.doseDefault+' '+(c.dose.includes('mg')?'mg':'mcg')+'</div></div></div>';
+    html += '<div class="row sb mb8"><span class="body2 f13">Cycle</span><span class="fw6 f13">'+c.weeks+'</span></div>';
+    html += '<div class="row sb mb8"><span class="body2 f13">Timing</span><span class="fw6 f13">'+c.timing+'</span></div>';
+    html += '<div class="row sb"><span class="body2 f13">Frequency</span><span class="fw6 f13">'+c.freq+'</span></div></div>';
+    if (!c.dose.includes('mg weekly')){
+      html += '<div class="card mb12"><div class="lbl mb8">Reconstitution (5 mg vial + 2 ml BAC)</div>';
+      var conc = 2500;
+      var units = Math.round((c.doseDefault/conc)*100);
+      html += '<div class="row sb mb6"><span class="body2 f13">Concentration</span><span class="fw6">2,500 mcg/ml</span></div>';
+      html += '<div class="row sb mb6"><span class="body2 f13">'+c.doseDefault+' mcg dose</span><span class="fw6 tg">= '+units+' syringe units</span></div>';
+      html += '<div class="row sb"><span class="body2 f13">Storage</span><span class="fw6">2–8°C, max 28 days</span></div></div>';
+    }
+  } else if (n===2){
+    html += '<div class="card mb12"><div class="body2" style="line-height:1.8;">'+c.guide+'</div></div>';
+    html += '<div class="card mb12" style="background:var(--gt);border:1px solid #A7F3D0;">';
+    html += '<div class="row g8 mb6"><i class="fa-solid fa-lightbulb" style="color:var(--g);"></i><div class="h4 f14">Expected timeline</div></div>';
+    html += '<div class="row g12 mb8"><span class="wk-badge wk-b">Wk 2–4</span><div class="body2 f13">Improved sleep quality and faster recovery</div></div>';
+    html += '<div class="row g12"><span class="wk-badge wk-g">Wk 6–8</span><div class="body2 f13">Visible body composition changes</div></div></div>';
+  } else {
+    html += '<div class="lbl mb10">Stack with</div>';
+    c.synergy.forEach(function(s){
+      var sc = COMPOUNDS.find(function(x){ return x.name===s || x.name.includes(s.split(' ')[0]); });
+      html += '<div class="syn-card" onclick="'+(sc?'showCompound(\''+sc.id+'\')':'')+'"><div style="width:36px;height:36px;border-radius:10px;background:'+(sc?sc.catBg:'var(--bg)')+';display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">💉</div><div style="flex:1;"><div class="h4 f14">'+s+'</div><div class="cap mt2">Synergistic combination</div></div>'+(sc?'<i class="fa-solid fa-chevron-right" style="color:var(--t3);font-size:13px;"></i>':'')+'</div>';
+    });
+    if (c.avoid && c.avoid.length){
+      html += '<div class="lbl mb8 mt12">Avoid stacking with</div>';
+      c.avoid.forEach(function(a){ html += '<div class="avoid-pill"><i class="fa-solid fa-ban"></i>'+a+'</div><br>'; });
+    }
+  }
+  body.innerHTML = html;
+}
+
+// ══════════════════════════════════════════════════════
+//  AI ADVISOR
+// ══════════════════════════════════════════════════════
+var advInited = false;
+var advTyping = false;
+var aiKB = {
+  'bloat':'Water retention in the first 1–2 weeks is completely normal on a GH secretagogue stack. CJC-1295 causes the body to retain some intracellular water as GH levels rise. It typically resolves by week 3. Reduce sodium intake slightly and increase water consumption — counterintuitively, drinking more helps reduce retention.',
+  'fast':'The fasting window is the most critical — and most ignored — rule on your stack. Do not eat within 60–90 minutes before injecting. Insulin is released whenever you eat carbohydrates or protein, and insulin actively suppresses GH release. Even a small snack can blunt your GH pulse by 50–70%. Best practice: inject right before bed, ensure your last meal was at least 90 minutes prior.',
+  'bpc':'BPC-157 pairs very well with your current CJC + Ipamorelin stack — there are no negative interactions. In fact they are complementary: BPC-157 handles healing and tissue repair while CJC/Ipamorelin drive GH output and body recomposition. You can inject BPC-157 near any injury site at any time of day — it does not need to be fasted.',
+  'sleep':'Sleep improvement is almost always the first sign your GH stack is working — usually by Day 7–14. GH is naturally released in large pulses during slow-wave sleep, and CJC + Ipamorelin amplify this. Deeper sleep, more vivid dreams, and waking feeling genuinely rested are all positive signals. Body composition changes follow 4–6 weeks later.',
+  'inject':'Your current protocol — 200 mcg CJC + 200 mcg Ipamorelin before bed, fasted — is exactly correct for a beginner stack. Inject subcutaneously (belly fat pinch at 45°) using a 1ml insulin syringe. Rotate sites to avoid lipodystrophy. The 5 days on / 2 days off schedule lets your receptors reset.',
+  'side':'The most common side effects on your CJC + Ipamorelin stack are: (1) Water retention in weeks 1–2 — normal, resolves. (2) A hunger surge 15–20 min after injection — confirms the peptide is working, passes quickly. (3) Mild tingling or numbness in hands/feet — normal at higher doses. None of these are dangerous. If you experience headaches, try reducing to 150 mcg per compound.',
+  'diet':'On injection days, prioritise protein (aim for 2.0–2.4g per kg of bodyweight) and moderate carbohydrates. The key timing rule is your fasting window before injection. After injecting and sleeping, your first meal should ideally be high-protein. On training days, have a protein + carb meal within 30–60 minutes of finishing your workout.',
+  'workout':'You can absolutely train on injection days — in fact, resistance training synergises with your GH stack. GH release is naturally stimulated by heavy compound lifts. The combination of your CJC + Ipamorelin pulse and the training-induced GH spike creates a larger overall GH signal. Train 4–5x per week, prioritise compound movements (squat, deadlift, press).',
+  'default':'Great question. Based on your beginner profile and current CJC-1295 + Ipamorelin stack, I can give you a thorough answer. The most important things to keep consistent are: (1) your fasting window before injection, (2) adequate sleep of 7–9 hours, and (3) sufficient protein intake. Would you like me to go deeper on any specific aspect of your protocol?'
+};
+function getAIReply(msg){
+  var m = msg.toLowerCase();
+  for (var key in aiKB){
+    if (m.includes(key)) return aiKB[key];
+  }
+  return aiKB.default;
+}
+function initAdvisor(){
+  if (advInited) return;
+  advInited = true;
+  var msgs = document.getElementById('adv-msgs');
+  if (!msgs) return;
+  msgs.innerHTML = '';
+  addAdvAI('Hi! I\'m your PeptidePal AI. I know your stack, your cycle day and your profile. Ask me anything — dosing, timing, side effects, what to eat, or how to optimise your protocol.');
+  setTimeout(function(){
+    addAdvAI('You\'re on Day 12 of your first cycle with CJC-1295 and Ipamorelin. Sleep scores are trending up from your check-ins — that\'s the first sign it\'s working. Any questions about how things are going?');
+  }, 800);
+}
+function addAdvAI(text){
+  var msgs = document.getElementById('adv-msgs');
+  if (!msgs) return;
+  var d = document.createElement('div');
+  d.className = 'ai-msg';
+  d.innerHTML = '<div class="typing-wrap"><div class="ai-av" style="width:28px;height:28px;font-size:14px;align-self:flex-end;">🤖</div><div class="ai-bbl">'+text+'</div></div><div class="msg-t" style="margin-left:38px;">PeptidePal AI</div>';
+  msgs.appendChild(d);
+  scrollAdv();
+}
+function addAdvUser(text){
+  var msgs = document.getElementById('adv-msgs');
+  if (!msgs) return;
+  var d = document.createElement('div');
+  d.className = 'user-msg';
+  d.innerHTML = '<div class="user-bbl">'+text+'</div><div class="msg-t">You</div>';
+  msgs.appendChild(d);
+  scrollAdv();
+}
+function showAdvTyping(){
+  var msgs = document.getElementById('adv-msgs');
+  var d = document.createElement('div');
+  d.className = 'ai-msg'; d.id = 'adv-typing';
+  d.innerHTML = '<div class="typing-wrap"><div class="ai-av" style="width:28px;height:28px;font-size:14px;align-self:flex-end;">🤖</div><div class="typing-bbl"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div></div>';
+  msgs.appendChild(d);
+  scrollAdv();
+}
+function removeAdvTyping(){ var t=document.getElementById('adv-typing'); if(t) t.remove(); }
+function scrollAdv(){ var b=document.getElementById('adv-msgs'); if(b) setTimeout(function(){ b.scrollTop=b.scrollHeight; }, 50); }
+function sendAdvMsg(){
+  var inp = document.getElementById('adv-inp');
+  var msg = inp.value.trim(); if (!msg || advTyping) return;
+  inp.value = ''; advTyping = true;
+  addAdvUser(msg);
+  document.getElementById('adv-qr').style.display = 'none';
+  showAdvTyping();
+  setTimeout(function(){
+    removeAdvTyping();
+    addAdvAI(getAIReply(msg));
+    advTyping = false;
+    document.getElementById('adv-qr').style.display = 'flex';
+  }, Math.random()*600+1000);
+}
+function sendQR(el, msg){
+  el.disabled = true; el.style.opacity = '.5';
+  var inp = document.getElementById('adv-inp');
+  inp.value = msg; sendAdvMsg();
+}
+function clearAdvChat(){ advInited=false; initAdvisor(); }
+
+// ══════════════════════════════════════════════════════
+//  PROGRESS
+// ══════════════════════════════════════════════════════
+function renderProgress(){
+  var days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  var data = [2,2,0,2,2,0,2]; // doses logged per day (0 = rest day, 2 = both done)
+  var chart = document.getElementById('prog-chart');
+  var labels = document.getElementById('prog-labels');
+  if (!chart) return;
+  chart.innerHTML = ''; if(labels) labels.innerHTML='';
+  var today = 4; // Friday = index 4
+  data.forEach(function(v,i){
+    var col = document.createElement('div');
+    col.className = 'bc-col';
+    var pct = v===0 ? 15 : (v/2)*100;
+    var bar = document.createElement('div');
+    bar.className = 'bc-bar' + (v===2?' filled':'');
+    bar.style.height = pct + '%';
+    if (v===0) bar.style.background = 'var(--border)';
+    col.appendChild(bar);
+    chart.appendChild(col);
+    if(labels){
+      var lbl = document.createElement('div');
+      lbl.className = 'bc-lbl';
+      lbl.textContent = days[i];
+      if (i===today) lbl.style.color = 'var(--g)';
+      labels.appendChild(lbl);
+    }
+  });
+}
+
+// ══════════════════════════════════════════════════════
+//  BLOOD WORK
+// ══════════════════════════════════════════════════════
+var BW_MARKERS = [
+  {key:'igf1', label:'IGF-1', ref:'150–300 ng/mL', low:150, high:300, unit:'ng/mL', note:'Primary marker of GH activity. Should rise within 4 weeks on your stack.'},
+  {key:'gh',   label:'Fasting GH', ref:'0.4–10 mIU/L', low:0.4, high:10, unit:'mIU/L', note:'Difficult to interpret without serial sampling. Use as a baseline.'},
+  {key:'gluc', label:'Fasting glucose', ref:'3.9–5.5 mmol/L', low:3.9, high:5.5, unit:'mmol/L', note:'GH peptides can transiently raise fasting glucose. Monitor if pre-diabetic.'},
+  {key:'cort', label:'Cortisol (AM)', ref:'170–540 nmol/L', low:170, high:540, unit:'nmol/L', note:'Ipamorelin should NOT elevate cortisol. If elevated, investigate peptide source.'},
+  {key:'prol', label:'Prolactin', ref:'86–324 mIU/L', low:86, high:324, unit:'mIU/L', note:'Ipamorelin is prolactin-sparing. Elevated = switch to Ipamorelin from GHRP-2/6.'},
+  {key:'tsh',  label:'TSH', ref:'0.4–4.0 mIU/L', low:0.4, high:4.0, unit:'mIU/L', note:'General thyroid health marker. Useful as part of comprehensive baseline.'}
+];
+function renderBW(){
+  var list = document.getElementById('bw-list');
+  if (!list) return;
+  var html = '';
+  BW_MARKERS.forEach(function(m){
+    html += '<div class="bw-card" id="bwc-'+m.key+'">';
+    html += '<div class="row sb"><div><div class="h4 f14">'+m.label+'</div><div class="cap mt2">Ref: '+m.ref+'</div></div>';
+    html += '<div style="text-align:right;"><input class="bw-inp" id="bwi-'+m.key+'" type="number" placeholder="Enter" step="any" oninput="checkBW(\''+m.key+'\','+m.low+','+m.high+')">';
+    html += '<div class="bw-status" id="bws-'+m.key+'"></div></div></div>';
+    html += '<div class="cap mt6" style="color:var(--t2);">'+m.note+'</div></div>';
+  });
+  list.innerHTML = html;
+}
+function checkBW(key, low, high){
+  var inp = document.getElementById('bwi-'+key);
+  var card = document.getElementById('bwc-'+key);
+  var status = document.getElementById('bws-'+key);
+  if (!inp || !card || !status) return;
+  var val = parseFloat(inp.value);
+  if (isNaN(val)){ card.className='bw-card'; status.textContent=''; return; }
+  if (val>=low && val<=high){ card.className='bw-card ok'; status.className='bw-status bw-ok'; status.textContent='✓ In range'; }
+  else { card.className='bw-card bad'; status.className='bw-status bw-bad'; status.textContent='⚠ Out of range'; }
+}
+
+// ══════════════════════════════════════════════════════
+//  PRICING
+// ══════════════════════════════════════════════════════
+function selPlan(p){
+  ['free','core','pro','clinic'].forEach(function(id){
+    var el=document.getElementById('plan-'+id);
+    if (!el) return;
+    if (id===p){ el.style.borderColor=id==='clinic'?'#6B7280':'var(--g)'; el.style.boxShadow='0 0 0 2px rgba(22,184,122,.15)'; }
+    else { el.style.borderColor=id==='clinic'?'#374151':'var(--border)'; el.style.boxShadow='none'; }
+  });
+}
+</script>
+
+</body>
+</html>
